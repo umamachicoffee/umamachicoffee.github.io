@@ -95,3 +95,5 @@
 2026-11-28 16:07:53 JST [OK] story #1 s02-beans media_id=18024609065730132
 2026-11-29 15:39:15 JST [OK] feed #5 f15-xmas-tree media_id=18355372099266108
 2026-11-29 15:39:25 JST [OK] story #2 s10-xmas-tree media_id=17963962620267171
+2026-11-30 16:20:40 JST [OK] feed #6 f16-xmas-snowman media_id=18111898586265119
+2026-11-30 16:20:50 JST [OK] story #3 s11-xmas-snowman media_id=18114588497180405
