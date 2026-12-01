@@ -525,6 +525,7 @@ REELS = [
     dict(
         id="r04-cinematic",
         video="umamachi_cinematic.mp4",
+        enabled=False,   # 2026-12-01 投稿済み。再投稿しない（オーナー指示）
         caption=cap(
             """
             馬町珈琲の一日を、映画のワンシーンのように。
