@@ -237,6 +237,27 @@ FEED = [
         months=None,
     ),
     dict(
+        id="f17-ham-egg-sandwich",
+        # Ham & Egg Sandwich ¥780（2026-12-01 オーナー確認。商品名は英語で）
+        photo="sandwich-ham-egg.jpg", crop=None, focus=(0.5, 0.55),
+        layout="photo", position="top",
+        headline="Ham & Egg Sandwich", info="¥780", subline="Thick-cut bread with egg, ham & lettuce",
+        caption=cap(
+            """
+            Ham & Egg Sandwich ¥780
+            ふんわり厚切りパンに、たっぷりのたまごとハム、シャキッとレタス。
+            自社焙煎の「馬町ブレンド」（¥580）と一緒にどうぞ。
+            """,
+            """
+            Ham & Egg Sandwich ¥780
+            Thick, fluffy bread packed with egg, ham and crisp lettuce.
+            Perfect with our house-roasted original, Umamachi Blend (¥580).
+            """,
+            "#umamachicoffee #umamachiblend #kyotocafe #kyotocoffee #sandwich #eggsandwich #kyoto",
+        ),
+        months=None,
+    ),
+    dict(
         id="f08-autumn-afternoon",
         photo="interior-wide.jpg", crop=None, focus=(0.45, 0.5),
         layout="photo", position="bottom",
