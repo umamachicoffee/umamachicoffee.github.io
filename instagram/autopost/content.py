@@ -501,4 +501,19 @@ REELS = [
             BASE_TAGS + " #coffeeshop #kyototrip #visitkyoto #cafereels #houseroasted #japancafe",
         ),
     ),
+    dict(
+        id="r04-cinematic",
+        video="umamachi_cinematic.mp4",
+        caption=cap(
+            """
+            馬町珈琲の一日を、映画のワンシーンのように。
+            自社焙煎のオリジナル「馬町ブレンド」で、ゆっくりとした時間をお過ごしください。
+            """,
+            """
+            A day at Umamachi Coffee, like a scene from a film.
+            Take your time with our house-roasted original, Umamachi Blend.
+            """,
+            "#umamachicoffee #umamachiblend #kyotocoffee #kyotocafe #coffeeroaster #kyoto #reels",
+        ),
+    ),
 ]
