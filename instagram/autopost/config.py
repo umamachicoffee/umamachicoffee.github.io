@@ -13,7 +13,7 @@ CADENCE = {
     "feed":  {"enabled": True, "days": "daily"},     # フィード投稿（1080x1350の画像）
     "story": {"enabled": True, "days": "daily"},     # ストーリーズ（1080x1920の画像）
     # リールは content.py の REELS に動画(video)が1本も登録されていなければ自動的にスキップ。
-    "reel":  {"enabled": True, "days": ["fri"]},
+    "reel":  {"enabled": True, "days": ["fri", "tue"]},
 }
 
 # ── 公開URL ───────────────────────────────────────────────
