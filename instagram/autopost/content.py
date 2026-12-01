@@ -19,6 +19,7 @@
   caption   : 投稿文（フィードとリールのみ。ストーリーズはAPIの仕様で文章を付けられません）
   months    : その月だけ投稿する（季節もの）。例 [9, 10, 11]。None なら通年
   until     : この月日まで投稿する（その日を含む）。例 "12-25"。年をまたがない。省略または None なら期限なし
+  repeat_min_days: 同じ項目を再投稿するまでの日数（省略時は config.REPEAT_MIN_DAYS）
   start_date: この日（YYYY-MM-DD）から投稿する。省略なら制限なし
   enabled   : False にすると投稿しない（画像も作らない）。書かなければ True（投稿する）
 """
@@ -172,47 +173,6 @@ FEED = [
 
     # クリスマス飾り付け。2026-11-28時点の続き（f05の次）に置き、飾りを出した直後の数日で出るようにする。
     dict(
-        id="f15-xmas-tree",
-        photo="xmas-tree.jpg", crop=None, focus=(0.45, 0.55),
-        layout="photo", position="top",
-        headline="店内に、ツリーを飾りました", info="", subline="Our Christmas tree is up in the shop",
-        caption=cap(
-            """
-            店内に、クリスマスツリーを飾りました。
-            きらきらのモールと、赤・緑・金のオーナメントが目印です。
-            寒い日のひと休みに、温かい珈琲はいかがですか。
-            """,
-            """
-            Our Christmas tree is up in the shop.
-            Look for the sparkly tinsel and the red, green and gold ornaments.
-            How about a warm cup of coffee for a break on a cold day?
-            """,
-            BASE_TAGS + " #christmastree #christmasdecor #kyototrip #cafeinterior #wintercafe #coffeetime #japancafe",
-            cta=CTA_FOLLOW,
-        ),
-        months=[11, 12],
-    ),
-    dict(
-        id="f16-xmas-snowman",
-        photo="xmas-snowman.jpg", crop=None, focus=(0.50, 0.45),
-        layout="photo", position="top",
-        headline="小さな雪だるまも、お出迎え", info="", subline="A little snowman is here to welcome you",
-        caption=cap(
-            """
-            小さな雪だるまと、フェルトのツリーもお出迎えしています。
-            クリスマスまでの毎日を、珈琲と一緒にどうぞ。
-            """,
-            """
-            A little snowman and a felt Christmas tree are here to welcome you.
-            Enjoy the days leading up to Christmas with a cup of coffee.
-            """,
-            BASE_TAGS + " #snowman #christmasdecor #christmasseason #kyototrip #wintercafe #coffeebreak #japancafe",
-            cta=CTA_FOLLOW,
-        ),
-        months=[11, 12],
-        until="12-25",
-    ),
-    dict(
         id="f17-ham-egg-sandwich",
         # Ham & Egg Sandwich ¥780（税込）（2026-12-01 オーナー確認。商品名は英語で）
         photo="sandwich-ham-egg.jpg", crop=None, focus=(0.5, 0.55),
@@ -238,6 +198,7 @@ FEED = [
     ),
     dict(
         id="f06-takeout",
+        enabled=False,   # 2026-12-02 停止（冬にアイスコーヒーの写真が出るため）
         photo="iced-coffee.jpg", crop=None, focus=(0.5, 0.55),
         layout="photo", position="top",
         headline="テイクアウトもできます", info="", subline="Takeout available",
@@ -278,6 +239,49 @@ FEED = [
             cta=CTA_VISIT,
         ),
         months=None,
+    ),
+    dict(
+        id="f15-xmas-tree",
+        repeat_min_days=10,   # クリスマス前に2周目を出す（通常は config.REPEAT_MIN_DAYS）
+        photo="xmas-tree.jpg", crop=None, focus=(0.45, 0.55),
+        layout="photo", position="top",
+        headline="店内に、ツリーを飾りました", info="", subline="Our Christmas tree is up in the shop",
+        caption=cap(
+            """
+            店内に、クリスマスツリーを飾りました。
+            きらきらのモールと、赤・緑・金のオーナメントが目印です。
+            寒い日のひと休みに、温かい珈琲はいかがですか。
+            """,
+            """
+            Our Christmas tree is up in the shop.
+            Look for the sparkly tinsel and the red, green and gold ornaments.
+            How about a warm cup of coffee for a break on a cold day?
+            """,
+            BASE_TAGS + " #christmastree #christmasdecor #kyototrip #cafeinterior #wintercafe #coffeetime #japancafe",
+            cta=CTA_FOLLOW,
+        ),
+        months=[11, 12],
+    ),
+    dict(
+        id="f16-xmas-snowman",
+        repeat_min_days=10,   # クリスマス前に2周目を出す（通常は config.REPEAT_MIN_DAYS）
+        photo="xmas-snowman.jpg", crop=None, focus=(0.50, 0.45),
+        layout="photo", position="top",
+        headline="小さな雪だるまも、お出迎え", info="", subline="A little snowman is here to welcome you",
+        caption=cap(
+            """
+            小さな雪だるまと、フェルトのツリーもお出迎えしています。
+            クリスマスまでの毎日を、珈琲と一緒にどうぞ。
+            """,
+            """
+            A little snowman and a felt Christmas tree are here to welcome you.
+            Enjoy the days leading up to Christmas with a cup of coffee.
+            """,
+            BASE_TAGS + " #snowman #christmasdecor #christmasseason #kyototrip #wintercafe #coffeebreak #japancafe",
+            cta=CTA_FOLLOW,
+        ),
+        months=[11, 12],
+        until="12-25",
     ),
     dict(
         id="f08-autumn-afternoon",
@@ -371,6 +375,7 @@ FEED = [
     ),
     dict(
         id="f12-hours",
+        enabled=False,   # 2026-12-02 停止（ロゴカードで反応が弱いため）
         photo="logo-horse.jpg", crop=None, focus=(0.5, 0.5),
         layout="card", position="bottom",
         headline="9:00〜17:00", info="定休日なし", subline="Open 9:00–17:00 · No regular closing day",
@@ -483,7 +488,8 @@ STORIES = [
          headline="ゆっくり、どうぞ", info="", subline="Take your time"),
     dict(id="s05-espresso", photo="espresso.jpg", crop=None, focus=(0.5, 0.5), layout="photo", position="bottom",
          headline="エスプレッソ", info="¥400（税込）", subline="Espresso, from our house blend beans"),
-    dict(id="s06-takeout", photo="iced-coffee.jpg", crop=None, focus=(0.5, 0.5), layout="photo", position="top",
+    dict(id="s06-takeout", enabled=False,  # 2026-12-02 停止（冬にアイスコーヒーの写真が出るため）
+         photo="iced-coffee.jpg", crop=None, focus=(0.5, 0.5), layout="photo", position="top",
          headline="テイクアウトもできます", info="", subline="Takeout available"),
     dict(id="s07-roasting", photo="roaster-poster.jpg", crop=(0.0, 0.04, 1.0, 0.66), focus=(0.85, 0.5), layout="photo", position="bottom",
          headline="自家焙煎の珈琲", info="焙煎機はオランダ製 GIESEN", subline="House-roasted on a Dutch GIESEN roaster"),

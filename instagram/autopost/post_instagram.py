@@ -125,7 +125,7 @@ def is_eligible(kind, entry, today):
 
 def posted_recently(kind, state, entry, today):
     """config.REPEAT_MIN_DAYS 日以内に同じ項目を投稿していれば True（繰り返しを減らす）。"""
-    days = getattr(config, "REPEAT_MIN_DAYS", {}).get(kind, 0)
+    days = entry.get("repeat_min_days", getattr(config, "REPEAT_MIN_DAYS", {}).get(kind, 0))
     last = (state[kind].get("history") or {}).get(entry["id"])
     if not days or not last:
         return False

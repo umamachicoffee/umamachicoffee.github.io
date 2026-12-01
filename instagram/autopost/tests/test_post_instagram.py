@@ -341,7 +341,7 @@ def test_parse_month_day():
 
 
 def test_disabled_entries_are_skipped_in_rotation(monkeypatch):
-    feed = [dict(e) for e in content.FEED]
+    feed = [dict(e) for e in content.FEED if e.get("enabled", True) is not False]   # もともと止めている項目は除いて試す
     feed[1]["enabled"] = False
     feed[4]["enabled"] = False
     monkeypatch.setattr(content, "FEED", feed)
