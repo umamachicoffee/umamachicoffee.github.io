@@ -272,6 +272,20 @@ def parse_args(argv, env):
     return a
 
 
+def show_insights(env, token, user_id, session_given):
+    """確認だけ（dry run）の手動実行のときに、アカウントの数値を読み取って表示する（GETのみ・投稿しない）。
+    GitHub Actions 上でトークンがあるときだけ。失敗しても投稿処理には影響させない。"""
+    if session_given or env.get("GITHUB_ACTIONS") != "true" or not token or not user_id:
+        return
+    try:
+        import insights
+        print("")
+        print("===== Instagram 数値（読み取りのみ） =====")
+        insights.main([])
+    except Exception as e:  # noqa: BLE001
+        print(f"数値の取得に失敗しました（{type(e).__name__}）。投稿には影響しません。")
+
+
 def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
         state_path=STATE_PATH, log_path=LOG_PATH):
     env = os.environ if env is None else env
@@ -285,6 +299,7 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
     token = env.get("IG_ACCESS_TOKEN", "").strip()
     user_id = env.get("IG_USER_ID", "").strip()
     log = Logger(log_path, secrets=[token, user_id], write_file=not args.dry_run, clock=clock)
+    session_given = session is not None
     session = session or requests.Session()
 
     if not args.dry_run and (not token or not user_id):
@@ -344,6 +359,9 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
                             "last_media_id": media_id, "last_id": entry["id"]})
         save_state(state, state_path)        # 成功した種類だけ、すぐ記録
         log("OK", f"{kind} #{idx} {entry['id']} media_id={media_id}")
+
+    if args.dry_run:
+        show_insights(env, token, user_id, session_given)
 
     if failures:
         print(f"{prefix}失敗: {failures} 件。" + ("上の表示を確認してください。" if args.dry_run else "post_log.txt / Actions のログを確認してください。"))
