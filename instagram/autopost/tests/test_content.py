@@ -18,7 +18,7 @@ TAG = re.compile(r"^#[a-z0-9_]+$")
 BANNED_TEXT = ["年中無休", "ドイツ", "german", "germany", "ランチ", "lunch", "最高", "no.1", "no1", "best",
                "スペシャルティ", "specialty", "single origin", "シングルオリジン", "絶品", "日本一", "人気no"]
 BANNED_TAGS = {"#specialtycoffee", "#singleorigin"}
-ALLOWED_PRICES = {"580", "630", "400", "1,000", "1,300", "880", "1,560"}
+ALLOWED_PRICES = {"580", "630", "400", "1,000", "1,300", "880", "1,560", "780"}  # 780: Ham & Egg Sandwich（2026-12-01 オーナー確認）
 
 
 def all_captions():

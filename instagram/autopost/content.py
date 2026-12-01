@@ -19,18 +19,28 @@
   caption   : 投稿文（フィードとリールのみ。ストーリーズはAPIの仕様で文章を付けられません）
   months    : その月だけ投稿する（季節もの）。例 [9, 10, 11]。None なら通年
   until     : この月日まで投稿する（その日を含む）。例 "12-25"。年をまたがない。省略または None なら期限なし
+  start_date: この日（YYYY-MM-DD）から投稿する。省略なら制限なし
   enabled   : False にすると投稿しない（画像も作らない）。書かなければ True（投稿する）
 """
 import textwrap
 
 
-def cap(ja, en, tags):
-    """キャプションを「日本語 → 空行 → 英語 → 空行 → ハッシュタグ」の形に組み立てる。"""
+def cap(ja, en, tags, cta=None):
+    """キャプションを「日本語 → 空行 → 英語 → 空行 → ハッシュタグ」の形に組み立てる。
+    cta=(日本語, 英語) を渡すと、日本語・英語それぞれの最後に「次の行動」を1行だけ添える。"""
     ja = textwrap.dedent(ja).strip()
     en = textwrap.dedent(en).strip()
+    if cta:
+        ja = f"{ja}\n\n{cta[0]}"
+        en = f"{en}\n\n{cta[1]}"
     tags = " ".join(textwrap.dedent(tags).split())
     return f"{ja}\n\n{en}\n\n{tags}"
 
+
+# 投稿の最後に添える「次の行動」（1投稿に1つだけ。2026-12-02 追加）
+CTA_VISIT = ("東山にお越しの際は、ぜひお立ち寄りください。", "Drop by when you're in Higashiyama.")
+CTA_SAVE = ("京都さんぽの予定に、保存しておいてください。", "Save this for your Kyoto trip.")
+CTA_FOLLOW = ("季節のお知らせは、フォローしてご覧ください。", "Follow us for seasonal news from the shop.")
 
 # よく使う基本のハッシュタグ（英語のみ。#specialtycoffee / #singleorigin は使わない）
 BASE_TAGS = "#umamachicoffee #kyotocafe #kyotocoffee #higashiyama #kyoto"
@@ -60,7 +70,8 @@ FEED = [
 
             Umamachi Blend ¥580 per cup (tax included)
             """,
-            BASE_TAGS + " #houseblend #houseroasted #coffeeroaster #coffeetime #blackcoffee #japancafe",
+            BASE_TAGS + " #houseblend #houseroasted #coffeeroaster #coffeetime #kyototrip #japancafe",
+            cta=CTA_VISIT,
         ),
         months=None,
     ),
@@ -83,7 +94,8 @@ FEED = [
 
             Kyoto Moon Burger ¥1,000 (tax included)
             """,
-            BASE_TAGS + " #burger #kyotofood #cafefood #coffeeandburger #kyotoeats #japantravel",
+            BASE_TAGS + " #burger #kyotofood #cafefood #coffeeandburger #kyotoeats #kyototrip",
+            cta=CTA_VISIT,
         ),
         months=None,
     ),
@@ -104,6 +116,7 @@ FEED = [
             please take your time over a cup of coffee.
             """,
             BASE_TAGS + " #cafeinterior #coffeeshop #kyotocafes #cafetime #japancafe #kyototrip",
+            cta=CTA_VISIT,
         ),
         months=None,
     ),
@@ -121,7 +134,8 @@ FEED = [
             Our beans are roasted by us on a GIESEN roaster, made in the Netherlands.
             Both our blend and our espresso come from the same beans.
             """,
-            BASE_TAGS + " #houseroasted #coffeeroasting #giesen #coffeeroaster #roastery #coffeebeans",
+            BASE_TAGS + " #houseroasted #coffeeroasting #giesen #coffeeroaster #visitkyoto #coffeebeans",
+            cta=CTA_SAVE,
         ),
         months=None,
     ),
@@ -151,6 +165,7 @@ FEED = [
             TEL 075-741-8779
             """,
             BASE_TAGS + " #kyototrip #visitkyoto #kyotojapan #coffeeshop #houseroasted #japancafe",
+            cta=CTA_SAVE,
         ),
         months=None,
     ),
@@ -172,7 +187,8 @@ FEED = [
             Look for the sparkly tinsel and the red, green and gold ornaments.
             How about a warm cup of coffee for a break on a cold day?
             """,
-            BASE_TAGS + " #christmastree #christmasdecor #christmasvibes #cafeinterior #wintercafe #coffeetime #japancafe",
+            BASE_TAGS + " #christmastree #christmasdecor #kyototrip #cafeinterior #wintercafe #coffeetime #japancafe",
+            cta=CTA_FOLLOW,
         ),
         months=[11, 12],
     ),
@@ -190,10 +206,35 @@ FEED = [
             A little snowman and a felt Christmas tree are here to welcome you.
             Enjoy the days leading up to Christmas with a cup of coffee.
             """,
-            BASE_TAGS + " #snowman #christmasdecor #christmasseason #holidayvibes #wintercafe #coffeebreak #japancafe",
+            BASE_TAGS + " #snowman #christmasdecor #christmasseason #kyototrip #wintercafe #coffeebreak #japancafe",
+            cta=CTA_FOLLOW,
         ),
         months=[11, 12],
         until="12-25",
+    ),
+    dict(
+        id="f17-ham-egg-sandwich",
+        # Ham & Egg Sandwich ¥780（税込）（2026-12-01 オーナー確認。商品名は英語で）
+        photo="sandwich-ham-egg.jpg", crop=None, focus=(0.5, 0.55),
+        layout="photo", position="top",
+        headline="Ham & Egg Sandwich", info="¥780（税込）", subline="Thick-cut bread with egg, ham & lettuce",
+        caption=cap(
+            """
+            Ham & Egg Sandwich ¥780（税込）
+            ふんわり厚切りパンに、たっぷりのたまごとハム、シャキッとレタス。
+            自社焙煎の「馬町ブレンド」（一杯 ¥580・税込）と一緒にどうぞ。
+            """,
+            """
+            Ham & Egg Sandwich ¥780 (tax included)
+            Thick, fluffy bread packed with egg, ham and crisp lettuce.
+            Perfect with our house-roasted original, Umamachi Blend (¥580 per cup, tax included).
+            """,
+            "#umamachicoffee #umamachiblend #kyotocafe #kyotocoffee #sandwich #eggsandwich #kyoto"
+            " #higashiyama #hameggsandwich #kyotofood #cafefood #kyototrip",
+            cta=CTA_VISIT,
+        ),
+        months=None,
+        start_date="2026-12-03",   # 12/3（木）に初投稿（オーナー指定）
     ),
     dict(
         id="f06-takeout",
@@ -209,7 +250,8 @@ FEED = [
             Enjoy it here, or take it with you.
             Our coffee is also available for takeout.
             """,
-            BASE_TAGS + " #takeoutcoffee #coffeetogo #icedcoffee #coffeetime #kyotowalk #japancafe",
+            BASE_TAGS + " #takeoutcoffee #coffeetogo #kyototrip #coffeetime #kyotowalk #japancafe",
+            cta=CTA_VISIT,
         ),
         months=None,
     ),
@@ -232,28 +274,8 @@ FEED = [
 
             Omelette Sandwich ¥880 (tax included)
             """,
-            BASE_TAGS + " #sandwich #eggsandwich #cafefood #coffeeandsandwich #kyotofood #kyotoeats",
-        ),
-        months=None,
-    ),
-    dict(
-        id="f17-ham-egg-sandwich",
-        # Ham & Egg Sandwich ¥780（2026-12-01 オーナー確認。商品名は英語で）
-        photo="sandwich-ham-egg.jpg", crop=None, focus=(0.5, 0.55),
-        layout="photo", position="top",
-        headline="Ham & Egg Sandwich", info="¥780", subline="Thick-cut bread with egg, ham & lettuce",
-        caption=cap(
-            """
-            Ham & Egg Sandwich ¥780
-            ふんわり厚切りパンに、たっぷりのたまごとハム、シャキッとレタス。
-            自社焙煎の「馬町ブレンド」（¥580）と一緒にどうぞ。
-            """,
-            """
-            Ham & Egg Sandwich ¥780
-            Thick, fluffy bread packed with egg, ham and crisp lettuce.
-            Perfect with our house-roasted original, Umamachi Blend (¥580).
-            """,
-            "#umamachicoffee #umamachiblend #kyotocafe #kyotocoffee #sandwich #eggsandwich #kyoto",
+            BASE_TAGS + " #sandwich #eggsandwich #cafefood #kyototrip #kyotofood #kyotoeats",
+            cta=CTA_VISIT,
         ),
         months=None,
     ),
@@ -272,6 +294,7 @@ FEED = [
             How about a warm cup of coffee as a break from your walk?
             """,
             BASE_TAGS + " #autumninkyoto #kyotoautumn #cafetime #coffeebreak #kyototrip #japancafe",
+            cta=CTA_FOLLOW,
         ),
         months=[9, 10, 11],
     ),
@@ -294,7 +317,8 @@ FEED = [
 
             100 g ¥880 / 200 g ¥1,560 (tax included)
             """,
-            BASE_TAGS + " #coffeebeans #houseroasted #homecoffee #coffeeroaster #roastery #coffeelover",
+            BASE_TAGS + " #coffeebeans #houseroasted #homecoffee #coffeeroaster #roastery #kyotosouvenir",
+            cta=CTA_SAVE,
         ),
         months=None,
     ),
@@ -316,7 +340,8 @@ FEED = [
 
             Espresso ¥400 (tax included)
             """,
-            BASE_TAGS + " #espresso #espressoshot #houseblend #coffeetime #baristalife #japancafe",
+            BASE_TAGS + " #espresso #espressoshot #houseblend #coffeetime #kyototrip #japancafe",
+            cta=CTA_VISIT,
         ),
         months=None,
     ),
@@ -339,7 +364,8 @@ FEED = [
 
             Umamachi Burger ¥1,300 (tax included)
             """,
-            BASE_TAGS + " #burger #hamburger #cafefood #kyotofood #kyotoeats #japantravel",
+            BASE_TAGS + " #burger #hamburger #cafefood #kyotofood #kyotoeats #kyototrip",
+            cta=CTA_VISIT,
         ),
         months=None,
     ),
@@ -370,6 +396,7 @@ FEED = [
             Eat in, takeout, and coffee beans to take home.
             """,
             BASE_TAGS + " #coffeeshop #kyototrip #visitkyoto #kyotojapan #houseroasted #japancafe",
+            cta=CTA_SAVE,
         ),
         months=None,
     ),
@@ -390,6 +417,7 @@ FEED = [
             Takeout is also available.
             """,
             BASE_TAGS + " #kyotoautumn #autumninkyoto #kyotowalk #visitkyoto #coffeebreak #takeoutcoffee",
+            cta=CTA_SAVE,
         ),
         months=[9, 10, 11],
     ),
@@ -412,7 +440,8 @@ FEED = [
 
             Caffè latte ¥630 (tax included)
             """,
-            BASE_TAGS + " #cafelatte #latte #latteart #coffeetime #houseblend #japancafe",
+            BASE_TAGS + " #cafelatte #latte #kyototrip #coffeetime #houseblend #japancafe",
+            cta=CTA_VISIT,
         ),
         months=None,
     ),

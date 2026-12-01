@@ -111,6 +111,9 @@ def is_eligible(kind, entry, today):
         return False                     # enabled=False の項目は投稿しない
     if kind == "reel" and not entry.get("video"):
         return False                     # 動画が未登録のリールは投稿しない
+    start_date = entry.get("start_date")
+    if start_date and today < dt.date.fromisoformat(start_date):
+        return False                     # start_date（YYYY-MM-DD）より前は出さない
     months = entry.get("months")
     if months and today.month not in months:
         return False                     # 季節ものは対象の月だけ
@@ -118,6 +121,18 @@ def is_eligible(kind, entry, today):
     if until and (today.month, today.day) > parse_month_day(until):
         return False                     # until（その日を含む）を過ぎたら出さない
     return True
+
+
+def posted_recently(kind, state, entry, today):
+    """config.REPEAT_MIN_DAYS 日以内に同じ項目を投稿していれば True（繰り返しを減らす）。"""
+    days = getattr(config, "REPEAT_MIN_DAYS", {}).get(kind, 0)
+    last = (state[kind].get("history") or {}).get(entry["id"])
+    if not days or not last:
+        return False
+    try:
+        return (today - dt.date.fromisoformat(last)).days < days
+    except ValueError:
+        return False
 
 
 def pick_next(kind, state, today):
@@ -129,7 +144,7 @@ def pick_next(kind, state, today):
     start = (state[kind].get("last_index", -1) + 1) % n
     for k in range(n):
         i = (start + k) % n
-        if is_eligible(kind, entries[i], today):
+        if is_eligible(kind, entries[i], today) and not posted_recently(kind, state, entries[i], today):
             return i
     return None
 
@@ -158,10 +173,15 @@ def media_url(kind, entry):
 
 def build_params(kind, entry, url):
     if kind == "feed":
-        return {"image_url": url, "caption": entry["caption"]}
-    if kind == "story":
+        p = {"image_url": url, "caption": entry["caption"]}
+    elif kind == "story":
         return {"media_type": "STORIES", "image_url": url}   # ストーリーズにキャプションは付けられない
-    return {"media_type": "REELS", "video_url": url, "caption": entry["caption"], "share_to_feed": "true"}
+    else:
+        p = {"media_type": "REELS", "video_url": url, "caption": entry["caption"], "share_to_feed": "true"}
+    loc = getattr(config, "LOCATION_ID", None)
+    if loc:
+        p["location_id"] = str(loc)          # 位置情報（Facebook ページの場所ID）。未設定なら付けない
+    return p
 
 
 def check_public_url(url, session, timeout=config.HTTP_TIMEOUT_SEC):
@@ -286,6 +306,39 @@ def show_insights(env, token, user_id, session_given):
         print(f"数値の取得に失敗しました（{type(e).__name__}）。投稿には影響しません。")
 
 
+def merge_remote_state(state, env, state_path):
+    """GitHub Actions 上では、投稿の直前に main の最新 state.json を取り込む（二重投稿防止）。
+    実行が混雑で待たされて古いコミットのまま動いた場合でも、ほかの実行が今日すでに投稿していれば気づける。
+    取得に失敗したら手元の state のまま続ける（投稿は止めない）。"""
+    if env.get("GITHUB_ACTIONS") != "true" or state_path != STATE_PATH:
+        return state
+    import subprocess
+    ref = env.get("GITHUB_REF_NAME") or "main"
+    rel = os.path.relpath(state_path, os.path.dirname(os.path.dirname(HERE))).replace(os.sep, "/")
+    try:
+        subprocess.run(["git", "fetch", "--quiet", "origin", ref], check=True, timeout=60,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        out = subprocess.run(["git", "show", f"FETCH_HEAD:{rel}"], check=True, timeout=30,
+                             capture_output=True, text=True).stdout
+        remote = json.loads(out)
+    except Exception as e:  # noqa: BLE001
+        print(f"最新の state.json を取得できませんでした（{type(e).__name__}）。手元の記録で続けます。")
+        return state
+    for t in TYPES:
+        r = remote.get(t)
+        if isinstance(r, dict) and (r.get("last_posted_date") or "") > (state[t].get("last_posted_date") or ""):
+            state[t].update(r)
+    return state
+
+
+def outside_window(env, now):
+    """定時実行が混雑で遅れたとき、営業時間外（config.SCHEDULE_WINDOW_JST の外）には投稿しない。手動実行は対象外。"""
+    if env.get("GITHUB_EVENT_NAME") != "schedule":
+        return False
+    start, end = getattr(config, "SCHEDULE_WINDOW_JST", (0, 24))
+    return not (start <= now.hour < end)
+
+
 def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
         state_path=STATE_PATH, log_path=LOG_PATH):
     env = os.environ if env is None else env
@@ -309,7 +362,13 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
     now = clock()
     today = now.date()
     today_s = today.isoformat()
+    if outside_window(env, now):
+        start, end = config.SCHEDULE_WINDOW_JST
+        print(f"定時実行が遅れて {now.strftime('%H:%M')} になったため、今日は投稿しません（投稿は {start}:00〜{end}:00 のみ）。")
+        return 0
     state = load_state(state_path)
+    if not args.dry_run:
+        state = merge_remote_state(state, env, state_path)
     client = None if args.dry_run else InstagramClient(token, user_id, session=session, sleep=sleep)
     failures = 0
     prefix = "[DRY RUN] " if args.dry_run else ""
@@ -329,7 +388,7 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
             continue
         idx = pick_next(kind, state, today)
         if idx is None:
-            print(f"{prefix}{label}: スキップ ― 投稿できる項目がありません（content.py が空、または動画未登録）")
+            print(f"{prefix}{label}: スキップ ― 投稿できる項目がありません（content.py が空、動画未登録、または最近投稿したものだけ）")
             continue
         entry = entries_for(kind)[idx]
         url = media_url(kind, entry)
@@ -357,6 +416,8 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
             continue
         state[kind].update({"last_index": idx, "last_posted_date": today_s,
                             "last_media_id": media_id, "last_id": entry["id"]})
+        if getattr(config, "REPEAT_MIN_DAYS", {}).get(kind):
+            state[kind].setdefault("history", {})[entry["id"]] = today_s
         save_state(state, state_path)        # 成功した種類だけ、すぐ記録
         log("OK", f"{kind} #{idx} {entry['id']} media_id={media_id}")
 

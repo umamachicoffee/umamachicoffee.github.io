@@ -3,7 +3,25 @@
     "last_index": 6,
     "last_posted_date": "2026-11-30",
     "last_media_id": "18111898586265119",
-    "last_id": "f16-xmas-snowman"
+    "last_id": "f16-xmas-snowman",
+    "history": {
+      "f01-blend": "2026-11-24",
+      "f02-kyoto-moon-burger": "2026-11-25",
+      "f03-interior": "2026-11-26",
+      "f04-roasting": "2026-11-27",
+      "f05-visit": "2026-11-28",
+      "f06-takeout": "2026-11-15",
+      "f07-omelette-sandwich": "2026-11-16",
+      "f08-autumn-afternoon": "2026-11-17",
+      "f09-beans": "2026-11-18",
+      "f10-espresso": "2026-11-19",
+      "f11-umamachi-burger": "2026-11-20",
+      "f12-hours": "2026-11-21",
+      "f13-autumn-walk": "2026-11-22",
+      "f14-cafe-latte": "2026-11-23",
+      "f15-xmas-tree": "2026-11-29",
+      "f16-xmas-snowman": "2026-11-30"
+    }
   },
   "story": {
     "last_index": 3,
