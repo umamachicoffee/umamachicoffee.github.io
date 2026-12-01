@@ -97,3 +97,4 @@
 2026-11-29 15:39:25 JST [OK] story #2 s10-xmas-tree media_id=17963962620267171
 2026-11-30 16:20:40 JST [OK] feed #6 f16-xmas-snowman media_id=18111898586265119
 2026-11-30 16:20:50 JST [OK] story #3 s11-xmas-snowman media_id=18114588497180405
+2026-12-01 15:01:30 JST [OK] reel #3 r04-cinematic media_id=18501280027105198
