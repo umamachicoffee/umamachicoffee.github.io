@@ -62,14 +62,12 @@ FEED = [
         caption=cap(
             """
             自家焙煎のハウスブレンド「馬町ブレンド」。
-            エスプレッソにも、同じ豆を使っています。
             一杯ずつ、ゆっくり味わっていただけたらうれしいです。
 
             馬町ブレンド 一杯 ¥580（税込）
             """,
             """
             Umamachi Blend is our house blend, roasted by us.
-            Our espresso is made with the same beans.
             We hope you enjoy it slowly, one cup at a time.
 
             Umamachi Blend ¥580 per cup (tax included)
@@ -132,11 +130,9 @@ FEED = [
         caption=cap(
             """
             馬町珈琲の豆は、オランダ製の焙煎機「GIESEN（ギーセン）」で自家焙煎しています。
-            ブレンドもエスプレッソも、同じ豆から。
             """,
             """
             Our beans are roasted by us on a GIESEN roaster, made in the Netherlands.
-            Both our blend and our espresso come from the same beans.
             """,
             BASE_TAGS + " #houseroasted #coffeeroasting #giesen #coffeeroaster #visitkyoto #coffeebeans",
             cta=CTA_SAVE,
@@ -413,21 +409,21 @@ FEED = [
         id="f10-espresso",
         photo="espresso.jpg", crop=(0.0, 0.05, 1.0, 0.95), focus=(0.5, 0.5),
         layout="photo", position="bottom",
-        headline="エスプレッソ", info="¥400（税込）", subline="Espresso, from our house blend beans",
+        headline="エスプレッソ", info="¥400（税込）", subline="Espresso",
         caption=cap(
             """
-            エスプレッソには、馬町ブレンドと同じ豆を使っています。
+            エスプレッソです。
             小さな一杯で、ひと息どうぞ。
 
             エスプレッソ ¥400（税込）
             """,
             """
-            Our espresso is made with the same beans as the Umamachi Blend.
+            Espresso.
             A small cup for a short pause.
 
             Espresso ¥400 (tax included)
             """,
-            BASE_TAGS + " #espresso #espressoshot #houseblend #coffeetime #kyototrip #japancafe",
+            BASE_TAGS + " #espresso #espressoshot #coffeeshop #coffeetime #kyototrip #japancafe",
             cta=CTA_VISIT,
         ),
         months=None,
@@ -518,17 +514,17 @@ FEED = [
         caption=cap(
             """
             カフェラテ、¥630です。
-            馬町ブレンドと同じ豆のエスプレッソに、ミルクを合わせています。
+            エスプレッソに、ミルクを合わせています。
 
             カフェラテ ¥630（税込）
             """,
             """
             Caffè latte, ¥630.
-            Espresso from the same beans as the Umamachi Blend, with milk.
+            Espresso with milk.
 
             Caffè latte ¥630 (tax included)
             """,
-            BASE_TAGS + " #cafelatte #latte #kyototrip #coffeetime #houseblend #japancafe",
+            BASE_TAGS + " #cafelatte #latte #kyototrip #coffeetime #coffeeshop #japancafe",
             cta=CTA_VISIT,
         ),
         months=None,
@@ -570,7 +566,7 @@ STORIES = [
     dict(id="s04-interior", photo="interior-deep.jpg", crop=None, focus=(0.5, 0.5), layout="photo", position="bottom",
          headline="ゆっくり、どうぞ", info="", subline="Take your time"),
     dict(id="s05-espresso", photo="espresso.jpg", crop=None, focus=(0.5, 0.5), layout="photo", position="bottom",
-         headline="エスプレッソ", info="¥400（税込）", subline="Espresso, from our house blend beans"),
+         headline="エスプレッソ", info="¥400（税込）", subline="Espresso"),
     dict(id="s06-takeout", enabled=False,  # 2026-12-02 停止（冬にアイスコーヒーの写真が出るため）
          photo="iced-coffee.jpg", crop=None, focus=(0.5, 0.5), layout="photo", position="top",
          headline="テイクアウトもできます", info="", subline="Takeout available"),
@@ -595,17 +591,15 @@ REELS = [
         caption=cap(
             """
             エスプレッソを抽出しているところです。
-            馬町ブレンドと同じ豆を使っています。
 
             エスプレッソ ¥400（税込）
             """,
             """
-            Pulling a shot of espresso,
-            made with the same beans as our Umamachi Blend.
+            Pulling a shot of espresso.
 
             Espresso ¥400 (tax included)
             """,
-            BASE_TAGS + " #espresso #espressoshot #coffeereels #baristalife #houseblend #japancafe",
+            BASE_TAGS + " #espresso #espressoshot #coffeereels #baristalife #coffeeshop #japancafe",
             lead="en",
         ),
     ),
