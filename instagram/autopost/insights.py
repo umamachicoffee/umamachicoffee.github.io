@@ -21,11 +21,11 @@ sys.path.insert(0, HERE)
 import config  # noqa: E402
 
 JST = dt.timezone(dt.timedelta(hours=9), "JST")
-HOST = config.graph_host(TOKEN)
-BASE = f"{HOST}/{config.API_VERSION}"
-# graph.facebook.com の /me はシステムユーザーなので、IGユーザーIDを使う
 TOKEN = os.environ.get("IG_ACCESS_TOKEN", "").strip()
 USER_ID = os.environ.get("IG_USER_ID", "").strip()
+# graph.facebook.com の /me はシステムユーザーなので、IGユーザーIDを使う
+HOST = config.graph_host(TOKEN)
+BASE = f"{HOST}/{config.API_VERSION}"
 
 
 def redact(text):
