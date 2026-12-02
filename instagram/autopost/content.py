@@ -62,18 +62,19 @@ FEED = [
         caption=cap(
             """
             自家焙煎のハウスブレンド「馬町ブレンド」。
-            一杯ずつ、ゆっくり味わっていただけたらうれしいです。
+            一杯ずつ、ゆっくりどうぞ。
 
             馬町ブレンド 一杯 ¥580（税込）
             """,
             """
-            Umamachi Blend is our house blend, roasted by us.
-            We hope you enjoy it slowly, one cup at a time.
+            Our house-roasted Umamachi Blend, ¥580 a cup.
+            This is our original hand-drip blend. Take your time with it.
 
             Umamachi Blend ¥580 per cup (tax included)
             """,
             BASE_TAGS + " #houseblend #houseroasted #coffeeroaster #coffeetime #kyototrip #japancafe",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
     ),
@@ -86,18 +87,19 @@ FEED = [
         caption=cap(
             """
             目玉焼きをのせた「京都ムーンバーガー」。
-            珈琲と一緒に、しっかり食べたい日にどうぞ。
+            珈琲と一緒にどうぞ。
 
             京都ムーンバーガー ¥1,000（税込）
             """,
             """
-            Our Kyoto Moon Burger, topped with a fried egg.
-            For days when you want a proper meal with your coffee.
+            Kyoto Moon Burger, topped with a fried egg.
+            A proper meal with your coffee, here in Higashiyama.
 
             Kyoto Moon Burger ¥1,000 (tax included)
             """,
             BASE_TAGS + " #burger #kyotofood #cafefood #coffeeandburger #kyotoeats #kyototrip",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
     ),
@@ -108,17 +110,16 @@ FEED = [
         headline="奥まで、ゆっくり。", info="", subline="Take your time inside",
         caption=cap(
             """
-            入口から奥へと続く、木の柱とコンクリートの床の店内。
-            おひとりでも、どなたかとご一緒でも。
-            珈琲を片手に、ゆっくりお過ごしください。
+            木の柱とコンクリートの床の店内です。
+            おひとりでも、ご一緒でも、ゆっくりどうぞ。
             """,
             """
-            Wooden pillars and a concrete floor, stretching back from the entrance.
-            Whether you come alone or with someone,
-            please take your time over a cup of coffee.
+            Wooden pillars, a concrete floor, and time for coffee.
+            Come in from a Higashiyama walk, alone or with someone, and take your time.
             """,
             BASE_TAGS + " #cafeinterior #coffeeshop #kyotocafes #cafetime #japancafe #kyototrip",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
     ),
@@ -129,13 +130,14 @@ FEED = [
         headline="自家焙煎の珈琲", info="焙煎機はオランダ製 GIESEN", subline="House-roasted on a Dutch GIESEN roaster",
         caption=cap(
             """
-            馬町珈琲の豆は、オランダ製の焙煎機「GIESEN（ギーセン）」で自家焙煎しています。
+            豆は、オランダ製の焙煎機「GIESEN（ギーセン）」で自家焙煎しています。
             """,
             """
-            Our beans are roasted by us on a GIESEN roaster, made in the Netherlands.
+            We roast our beans here in Kyoto, on a GIESEN roaster from the Netherlands.
             """,
             BASE_TAGS + " #houseroasted #coffeeroasting #giesen #coffeeroaster #visitkyoto #coffeebeans",
             cta=CTA_SAVE,
+            lead="en",
         ),
         months=None,
     ),
@@ -146,10 +148,8 @@ FEED = [
         headline="東山・馬町の珈琲店", info="9:00〜17:00 ／ 定休日なし", subline="Open 9:00–17:00, no regular closing day",
         caption=cap(
             """
-            京都・東山の自家焙煎珈琲店です。
-            お近くにお越しの際は、どうぞお立ち寄りください。
+            京都・東山の自家焙煎珈琲店、馬町珈琲です。
 
-            馬町珈琲 UMAMACHI COFFEE
             京都市東山区常盤町459-13
             営業時間 9:00〜17:00
             定休日なし
@@ -157,15 +157,15 @@ FEED = [
             """,
             """
             A house-roasting coffee shop in Higashiyama, Kyoto.
-            Please drop by when you are in the area.
+            Look for UMAMACHI COFFEE when you're nearby.
 
-            UMAMACHI COFFEE
             459-13 Tokiwacho, Higashiyama-ku, Kyoto
             Open 9:00–17:00, no regular closing day
             TEL 075-741-8779
             """,
             BASE_TAGS + " #kyototrip #visitkyoto #kyotojapan #coffeeshop #houseroasted #japancafe",
             cta=CTA_SAVE,
+            lead="en",
         ),
         months=None,
     ),
@@ -179,7 +179,6 @@ FEED = [
         headline="Ham & Egg Sandwich", info="¥780（税込）", subline="Thick-cut bread with egg, ham & lettuce",
         caption=cap(
             """
-            今日のお昼、もう決まり？
             Ham & Egg Sandwich です。
             厚切りパンに、たまご、ハム、レタス。
             自社焙煎の「馬町ブレンド」（一杯 ¥580・税込）と一緒にどうぞ。
@@ -187,9 +186,8 @@ FEED = [
             Ham & Egg Sandwich ¥780（税込）
             """,
             """
-            Today's midday meal, already decided?
-            This is our Ham & Egg Sandwich.
-            Thick cut bread with egg, ham and lettuce.
+            Looking for a midday bite in Higashiyama?
+            Our Ham & Egg Sandwich: thick-cut bread with egg, ham and lettuce.
             Have it with an Umamachi Blend (¥580 per cup, tax included).
 
             Ham & Egg Sandwich ¥780 (tax included)
@@ -197,6 +195,7 @@ FEED = [
             "#umamachicoffee #umamachiblend #kyotocafe #kyotocoffee #sandwich #eggsandwich #kyoto"
             " #higashiyama #hameggsandwich #kyotofood #cafefood #kyototrip",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
         start_date="2026-12-03",   # 12/3（木）に初投稿（オーナー指定）
@@ -210,16 +209,15 @@ FEED = [
         caption=cap(
             """
             窓の光と、クリスマスツリー。
-            店内の窓際に、クリスマスツリーを飾りました。
-            きらきらのモールと、オーナメントが目印です。
+            店内の窓際に飾りました。
             """,
             """
-            Window light, and the Christmas tree.
-            Our Christmas tree is by the window, inside the shop.
-            Look for the sparkly tinsel and the ornaments.
+            Window light, and a Christmas tree in Higashiyama.
+            You'll find it by the window, with sparkly tinsel and ornaments.
             """,
             BASE_TAGS + " #christmastree #christmasdecor #kyototrip #cafeinterior #wintercafe #coffeetime #japancafe",
             cta=CTA_FOLLOW,
+            lead="en",
         ),
         months=[12],
         until="12-25",
@@ -253,19 +251,19 @@ FEED = [
         headline="オムレツサンドイッチ", info="¥880（税込）", subline="Omelette Sandwich",
         caption=cap(
             """
-            お昼は、オムレツサンド。
             馬町珈琲の「オムレツサンドイッチ」です。
 
             オムレツサンドイッチ ¥880（税込）
             """,
             """
-            Midday, with an omelette sandwich.
-            This is our Omelette Sandwich at Umamachi Coffee.
+            An omelette sandwich, here in Higashiyama.
+            Ours, at Umamachi Coffee, with a cup of coffee on the side.
 
             Omelette Sandwich ¥880 (tax included)
             """,
             BASE_TAGS + " #sandwich #eggsandwich #cafefood #kyototrip #kyotofood #kyotoeats",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
     ),
@@ -277,19 +275,19 @@ FEED = [
         headline="カプチーノと\nブルーベリーマフィン", info="カプチーノ ¥630（税込）  マフィン ¥350（税込）", subline="Cappuccino and a blueberry muffin",
         caption=cap(
             """
-            日曜は、カプチーノとブルーベリーマフィンでひと休み。
-            馬町珈琲のカプチーノと、ブルーベリーマフィンです。
+            カプチーノとブルーベリーマフィンです。
 
             カプチーノ ¥630（税込）、ブルーベリーマフィン ¥350（税込）
             """,
             """
-            Sunday break: cappuccino and a blueberry muffin.
-            Cappuccino and a blueberry muffin, at Umamachi Coffee.
+            Sunday in Kyoto: cappuccino and a blueberry muffin.
+            A quiet break at Umamachi Coffee, in Higashiyama.
 
             Cappuccino ¥630 (tax included), blueberry muffin ¥350 (tax included)
             """,
             BASE_TAGS + " #cappuccino #blueberrymuffin #cafefood #kyototrip #coffeetime #japancafe",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
         start_date="2026-12-06",   # 12/6（日）
@@ -303,16 +301,15 @@ FEED = [
         caption=cap(
             """
             東山・馬町です。看板が目印。
-            京都・東山の自家焙煎珈琲店、馬町珈琲です。
-            お近くにお越しの際は、どうぞお立ち寄りください。
+            自家焙煎の珈琲店です。
             """,
             """
             Higashiyama, Umamachi. Look for the sign.
-            A house-roasting coffee shop in Higashiyama, Kyoto.
-            Please drop by when you are nearby.
+            A house-roasting coffee shop. Come in when you see UMAMACHI COFFEE.
             """,
             BASE_TAGS + " #kyototrip #visitkyoto #kyotojapan #coffeeshop #houseroasted #japancafe",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
         start_date="2026-12-08",   # 12/8（火）
@@ -325,17 +322,16 @@ FEED = [
         headline="店内に、ツリーを飾りました", info="", subline="Our Christmas tree is up in the shop",
         caption=cap(
             """
-            店内、クリスマスです。
+            店内はクリスマスです。
             きらきらのモールと、赤・緑・金のオーナメントが目印です。
-            寒い日のひと休みに、温かい珈琲はいかがですか。
             """,
             """
-            Christmas is here, inside the shop.
-            Look for the sparkly tinsel and the red, green and gold ornaments.
-            How about a warm cup of coffee for a break on a cold day?
+            Christmas is here, inside our Kyoto shop.
+            Look for the sparkly tinsel and the red, green and gold ornaments — then warm up with coffee.
             """,
             BASE_TAGS + " #christmastree #christmasdecor #kyototrip #cafeinterior #wintercafe #coffeetime #japancafe",
             cta=CTA_FOLLOW,
+            lead="en",
         ),
         months=[11, 12],
     ),
@@ -347,17 +343,15 @@ FEED = [
         headline="小さな雪だるまも、お出迎え", info="", subline="A little snowman is here to welcome you",
         caption=cap(
             """
-            小さな雪だるま、います。
-            フェルトのツリーと一緒にお出迎えしています。
-            クリスマスまでの毎日を、珈琲と一緒にどうぞ。
+            小さな雪だるまが、フェルトのツリーとお出迎えしています。
             """,
             """
-            There's a little snowman in the shop.
-            He's here with a felt tree to welcome you.
-            Enjoy the days leading up to Christmas with a cup of coffee.
+            There's a little snowman waiting in the shop.
+            He's here with a felt tree, through the days leading up to Christmas.
             """,
             BASE_TAGS + " #snowman #christmasdecor #christmasseason #kyototrip #wintercafe #coffeebreak #japancafe",
             cta=CTA_FOLLOW,
+            lead="en",
         ),
         months=[11, 12],
         until="12-25",
@@ -369,15 +363,15 @@ FEED = [
         headline="秋の午後に、一杯を", info="", subline="An autumn afternoon with coffee",
         caption=cap(
             """
-            過ごしやすい季節になりました。
             散策のひと休みに、あたたかい珈琲はいかがですか。
             """,
             """
-            The weather has turned pleasant.
-            How about a warm cup of coffee as a break from your walk?
+            A warm cup for a Kyoto autumn walk.
+            Step in from Higashiyama and take a short break.
             """,
             BASE_TAGS + " #autumninkyoto #kyotoautumn #cafetime #coffeebreak #kyototrip #japancafe",
             cta=CTA_FOLLOW,
+            lead="en",
         ),
         months=[9, 10, 11],
     ),
@@ -389,19 +383,19 @@ FEED = [
         headline="珈琲豆、100gから", info="100g ¥880 ／ 200g ¥1,560（税込）", subline="Coffee beans from 100 g",
         caption=cap(
             """
-            おうちの珈琲、馬町の豆にしませんか？
             馬町ブレンドの豆を、100gから100g単位で販売しています。
 
             100g ¥880 ／ 200g ¥1,560（税込）
             """,
             """
-            Why not brew Umamachi beans at home?
-            We sell our Umamachi Blend beans in 100 g units, starting from 100 g.
+            Take our house-roasted beans home from Kyoto.
+            Umamachi Blend beans, sold from 100 g, in 100 g steps.
 
             100 g ¥880 / 200 g ¥1,560 (tax included)
             """,
             BASE_TAGS + " #coffeebeans #houseroasted #homecoffee #kyotosouvenir #kyototrip #visitkyoto",
             cta=CTA_SAVE,
+            lead="en",
         ),
         months=None,
     ),
@@ -418,13 +412,14 @@ FEED = [
             エスプレッソ ¥400（税込）
             """,
             """
-            Espresso.
-            A small cup for a short pause.
+            A short pause: espresso in Higashiyama.
+            A small cup, when you want a break from walking.
 
             Espresso ¥400 (tax included)
             """,
             BASE_TAGS + " #espresso #espressoshot #coffeeshop #coffeetime #kyototrip #japancafe",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
     ),
@@ -436,19 +431,20 @@ FEED = [
         headline="馬町バーガー", info="¥1,300（税込）", subline="Umamachi Burger",
         caption=cap(
             """
-            馬町珈琲の「馬町バーガー」。
-            珈琲と一緒に、ゆっくり召し上がってください。
+            馬町珈琲の「馬町バーガー」です。
+            珈琲と一緒に、ゆっくりどうぞ。
 
             馬町バーガー ¥1,300（税込）
             """,
             """
-            Our Umamachi Burger.
-            Please take your time and enjoy it with coffee.
+            Our Umamachi Burger, with coffee on the side.
+            Take your time with it, here in Higashiyama.
 
             Umamachi Burger ¥1,300 (tax included)
             """,
             BASE_TAGS + " #burger #hamburger #cafefood #kyotofood #kyotoeats #kyototrip",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
     ),
@@ -491,17 +487,16 @@ FEED = [
         headline="秋の東山さんぽに", info="", subline="A coffee stop on your autumn walk",
         caption=cap(
             """
-            東山を歩くのが心地よい季節です。
-            お散歩の途中に、珈琲でひと休みしていきませんか。
+            東山の散策の途中に、珈琲でひと休みを。
             テイクアウトもできます。
             """,
             """
-            It is a lovely season for walking around Higashiyama.
-            Why not stop for a coffee along the way?
-            Takeout is also available.
+            A good season for walking in Higashiyama.
+            Stop for a coffee along the way — takeout is available too.
             """,
             BASE_TAGS + " #kyotoautumn #autumninkyoto #kyotowalk #visitkyoto #coffeebreak #takeoutcoffee",
             cta=CTA_SAVE,
+            lead="en",
         ),
         months=[9, 10, 11],
     ),
@@ -513,19 +508,19 @@ FEED = [
         headline="カフェラテ", info="¥630（税込）", subline="Caffè latte",
         caption=cap(
             """
-            カフェラテ、¥630です。
-            エスプレッソに、ミルクを合わせています。
+            カフェラテです。エスプレッソにミルクを合わせています。
 
             カフェラテ ¥630（税込）
             """,
             """
-            Caffè latte, ¥630.
-            Espresso with milk.
+            A caffè latte in Higashiyama, ¥630.
+            Espresso with milk — a quiet cup after a walk.
 
             Caffè latte ¥630 (tax included)
             """,
             BASE_TAGS + " #cafelatte #latte #kyototrip #coffeetime #coffeeshop #japancafe",
             cta=CTA_VISIT,
+            lead="en",
         ),
         months=None,
     ),

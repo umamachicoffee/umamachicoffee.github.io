@@ -132,7 +132,7 @@ def test_caption_structure(eid, cap):
     assert not (set(tags) & BANNED_TAGS)
     body = paras[:-1]
     kinds = ["ja" if CJK.search(p) else "en" for p in body]
-    if eid.startswith("r") and kinds and kinds[0] == "en":
+    if kinds and kinds[0] == "en":
         assert "ja" in kinds, eid
         assert kinds == sorted(kinds, key=lambda k: k != "en"), f"{eid}: 英語→日本語の順になっていない"
     else:
