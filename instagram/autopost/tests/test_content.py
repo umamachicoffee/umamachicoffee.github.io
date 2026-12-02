@@ -18,7 +18,7 @@ TAG = re.compile(r"^#[a-z0-9_]+$")
 BANNED_TEXT = ["年中無休", "ドイツ", "german", "germany", "ランチ", "lunch", "最高", "no.1", "no1", "best",
                "スペシャルティ", "specialty", "single origin", "シングルオリジン", "絶品", "日本一", "人気no"]
 BANNED_TAGS = {"#specialtycoffee", "#singleorigin"}
-ALLOWED_PRICES = {"580", "630", "400", "1,000", "1,300", "880", "1,560", "780"}  # 780: Ham & Egg Sandwich（2026-12-01 オーナー確認）
+ALLOWED_PRICES = {"580", "630", "400", "1,000", "1,300", "880", "1,560", "780", "350"}  # 780: Ham & Egg、350: ブルーベリーマフィン（Airレジ確認）
 
 
 def all_captions():
@@ -132,8 +132,12 @@ def test_caption_structure(eid, cap):
     assert not (set(tags) & BANNED_TAGS)
     body = paras[:-1]
     kinds = ["ja" if CJK.search(p) else "en" for p in body]
-    assert kinds[0] == "ja" and kinds[-1] == "en", eid
-    assert kinds == sorted(kinds, key=lambda k: k != "ja"), f"{eid}: 日本語→英語の順になっていない"
+    if eid.startswith("r") and kinds and kinds[0] == "en":
+        assert "ja" in kinds, eid
+        assert kinds == sorted(kinds, key=lambda k: k != "en"), f"{eid}: 英語→日本語の順になっていない"
+    else:
+        assert kinds[0] == "ja" and kinds[-1] == "en", eid
+        assert kinds == sorted(kinds, key=lambda k: k != "ja"), f"{eid}: 日本語→英語の順になっていない"
     assert "#" not in "\n".join(body)                         # 本文中にハッシュタグなし
 
 

@@ -26,15 +26,18 @@
 import textwrap
 
 
-def cap(ja, en, tags, cta=None):
-    """キャプションを「日本語 → 空行 → 英語 → 空行 → ハッシュタグ」の形に組み立てる。
-    cta=(日本語, 英語) を渡すと、日本語・英語それぞれの最後に「次の行動」を1行だけ添える。"""
+def cap(ja, en, tags, cta=None, lead="ja"):
+    """キャプションを組み立てる。既定は「日本語 → 空行 → 英語 → 空行 → ハッシュタグ」。
+    lead="en" なら英語を先にする（リールの英語メイン方針）。
+    cta=(日本語, 英語) を渡すと、それぞれの本文の最後に「次の行動」を1行だけ添える。"""
     ja = textwrap.dedent(ja).strip()
     en = textwrap.dedent(en).strip()
     if cta:
         ja = f"{ja}\n\n{cta[0]}"
         en = f"{en}\n\n{cta[1]}"
     tags = " ".join(textwrap.dedent(tags).split())
+    if lead == "en":
+        return f"{en}\n\n{ja}\n\n{tags}"
     return f"{ja}\n\n{en}\n\n{tags}"
 
 
@@ -203,6 +206,30 @@ FEED = [
         start_date="2026-12-03",   # 12/3（木）に初投稿（オーナー指定）
     ),
     dict(
+        id="f18-xmas-tree-window",
+        # 2026-12-02 オーナー撮影。既存 xmas-tree.jpg とは別カット（窓の光）
+        photo="xmas-tree-window.jpg", crop=(0.0, 0.0, 0.78, 0.98), focus=(0.38, 0.45),
+        layout="photo", position="top",
+        headline="窓の光と、クリスマスツリー", info="", subline="Window light, and the Christmas tree",
+        caption=cap(
+            """
+            窓の光と、クリスマスツリー。
+            店内の窓際に、クリスマスツリーを飾りました。
+            きらきらのモールと、オーナメントが目印です。
+            """,
+            """
+            Window light, and the Christmas tree.
+            Our Christmas tree is by the window, inside the shop.
+            Look for the sparkly tinsel and the ornaments.
+            """,
+            BASE_TAGS + " #christmastree #christmasdecor #kyototrip #cafeinterior #wintercafe #coffeetime #japancafe",
+            cta=CTA_FOLLOW,
+        ),
+        months=[12],
+        until="12-25",
+        start_date="2026-12-05",   # 12/5（土）
+    ),
+    dict(
         id="f06-takeout",
         enabled=False,   # 2026-12-02 停止（冬にアイスコーヒーの写真が出るため）
         photo="iced-coffee.jpg", crop=None, focus=(0.5, 0.55),
@@ -245,6 +272,54 @@ FEED = [
             cta=CTA_VISIT,
         ),
         months=None,
+    ),
+    dict(
+        id="f20-cappuccino-muffin",
+        # 2026-12-02 オーナー撮影。カプチーノとブルーベリーマフィン（ラテではない。価格は Airレジ確認）
+        photo="cappuccino-muffin.jpg", crop=None, focus=(0.45, 0.62),
+        layout="photo", position="top",
+        headline="カプチーノと\nブルーベリーマフィン", info="カプチーノ ¥630（税込）  マフィン ¥350（税込）", subline="Cappuccino and a blueberry muffin",
+        caption=cap(
+            """
+            日曜は、カプチーノとブルーベリーマフィンでひと休み。
+            馬町珈琲のカプチーノと、ブルーベリーマフィンです。
+
+            カプチーノ ¥630（税込）、ブルーベリーマフィン ¥350（税込）
+            """,
+            """
+            Sunday break: cappuccino and a blueberry muffin.
+            Cappuccino and a blueberry muffin, at Umamachi Coffee.
+
+            Cappuccino ¥630 (tax included), blueberry muffin ¥350 (tax included)
+            """,
+            BASE_TAGS + " #cappuccino #blueberrymuffin #cafefood #kyototrip #coffeetime #japancafe",
+            cta=CTA_VISIT,
+        ),
+        months=None,
+        start_date="2026-12-06",   # 12/6（日）
+    ),
+    dict(
+        id="f19-exterior-sign",
+        # 2026-12-02 オーナー撮影。看板とA型看板、UMAMACHI COFFEE
+        photo="exterior-sign.jpg", crop=None, focus=(0.45, 0.42),
+        layout="photo", position="top",
+        headline="東山・馬町です", info="看板が目印", subline="Look for the sign",
+        caption=cap(
+            """
+            東山・馬町です。看板が目印。
+            京都・東山の自家焙煎珈琲店、馬町珈琲です。
+            お近くにお越しの際は、どうぞお立ち寄りください。
+            """,
+            """
+            Higashiyama, Umamachi. Look for the sign.
+            A house-roasting coffee shop in Higashiyama, Kyoto.
+            Please drop by when you are nearby.
+            """,
+            BASE_TAGS + " #kyototrip #visitkyoto #kyotojapan #coffeeshop #houseroasted #japancafe",
+            cta=CTA_VISIT,
+        ),
+        months=None,
+        start_date="2026-12-08",   # 12/8（火）
     ),
     dict(
         id="f15-xmas-tree",
@@ -531,6 +606,7 @@ REELS = [
             Espresso ¥400 (tax included)
             """,
             BASE_TAGS + " #espresso #espressoshot #coffeereels #baristalife #houseblend #japancafe",
+            lead="en",
         ),
     ),
     dict(
@@ -546,6 +622,7 @@ REELS = [
             Beans are sold from 100 g (100 g ¥880 / 200 g ¥1,560, tax included).
             """,
             BASE_TAGS + " #coffeeroasting #giesen #houseroasted #roastery #coffeebeans #coffeereels",
+            lead="en",
         ),
     ),
     dict(
@@ -563,6 +640,7 @@ REELS = [
             459-13 Tokiwacho, Higashiyama-ku, Kyoto
             """,
             BASE_TAGS + " #coffeeshop #kyototrip #visitkyoto #cafereels #houseroasted #japancafe",
+            lead="en",
         ),
     ),
     dict(
@@ -581,4 +659,28 @@ REELS = [
             "#umamachicoffee #umamachiblend #kyotocoffee #kyotocafe #coffeeroaster #kyoto #reels",
         ),
     ),
+    dict(
+        id="r05-cappuccino-shot",
+        # 2026-12-02 オーナー撮影。カプチーノ用カップへのエスプレッソ抽出（このあとスチームミルク）。12/4（金）
+        video="cappuccino-shot.mp4",
+        repeat_min_days=21,
+        caption=cap(
+            """
+            カプチーノは、この一杯のエスプレッソから。
+            カップに抽出したあと、スチームミルクを入れます。
+
+            カプチーノ ¥630（税込）
+            """,
+            """
+            Every cappuccino starts here: a fresh espresso shot, straight into the cup.
+            Steamed milk comes next.
+
+            Cappuccino ¥630 (tax included)
+            """,
+            BASE_TAGS + " #kyototrip #visitkyoto #cappuccino #coffeereels #houseroasted #japancafe",
+            cta=CTA_VISIT,
+            lead="en",
+        ),
+    ),
+
 ]
