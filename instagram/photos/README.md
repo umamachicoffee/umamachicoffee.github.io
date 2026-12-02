@@ -27,3 +27,4 @@
 | xmas-tree-window.jpg | 2026-12-02 オーナー撮影。窓際のクリスマスツリー（別カット） | 長辺2000px。フィード f18 |
 | exterior-sign.jpg | 2026-12-02 オーナー撮影。看板とA型看板 | 長辺2000px。フィード f19 |
 | cappuccino-muffin.jpg | 2026-12-02 オーナー撮影。カプチーノとブルーベリーマフィン | 長辺2000px。フィード f20 |
+| caramel-macchiato-african-nectar.jpg | 2026-12-02 オーナー撮影。HOTキャラメルマキアートとICEオーガニックアフリカンネクターラテ | 長辺2000px。フィード f21 |

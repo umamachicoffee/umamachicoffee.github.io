@@ -524,6 +524,32 @@ FEED = [
         ),
         months=None,
     ),
+    dict(
+        id="f21-caramel-macchiato-african-nectar",
+        # 2026-12-02 オーナー撮影。右=キャラメルマキアート HOT、左=オーガニックアフリカンネクターラテ ICE
+        # 価格は Airレジ売上（内税）の単価で確認: マキアート HOT ¥650、ネクターラテ ICE ¥700
+        photo="caramel-macchiato-african-nectar.jpg", crop=None, focus=(0.45, 0.55),
+        layout="photo", position="top",
+        headline="キャラメルマキアートと\nアフリカンネクターラテ", info="マキアート ¥650（税込）  ネクターラテ ¥700（税込）", subline="A hot caramel macchiato and an iced tea latte",
+        caption=cap(
+            """
+            キャラメルマキアート（HOT）と、オーガニックアフリカンネクターラテ（ICE）です。
+
+            キャラメルマキアート ¥650（税込）、オーガニックアフリカンネクターラテ ¥700（税込）
+            """,
+            """
+            A caramel macchiato and an iced Organic African Nectar latte, in Higashiyama.
+            Hot caramel on the right, a cold tea latte on the left.
+
+            Caramel Macchiato (hot) ¥650 (tax included), Organic African Nectar Latte (iced) ¥700 (tax included)
+            """,
+            BASE_TAGS + " #caramelmacchiato #tealatte #kyototrip #visitkyoto #coffeetime #japancafe",
+            cta=CTA_VISIT,
+            lead="en",
+        ),
+        months=None,
+        start_date="2026-12-20",   # 既存の12/3〜12/19の順のあと
+    ),
 ]
 
 # =====================================================================
