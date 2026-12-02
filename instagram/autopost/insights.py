@@ -21,7 +21,9 @@ sys.path.insert(0, HERE)
 import config  # noqa: E402
 
 JST = dt.timezone(dt.timedelta(hours=9), "JST")
-BASE = f"{config.GRAPH_HOST}/{config.API_VERSION}"
+HOST = config.graph_host(TOKEN)
+BASE = f"{HOST}/{config.API_VERSION}"
+# graph.facebook.com の /me はシステムユーザーなので、IGユーザーIDを使う
 TOKEN = os.environ.get("IG_ACCESS_TOKEN", "").strip()
 USER_ID = os.environ.get("IG_USER_ID", "").strip()
 
@@ -75,7 +77,8 @@ def main(argv=None):
         return 1
     res = {"fetched_at": dt.datetime.now(JST).isoformat(timespec="minutes"), "errors": {}}
 
-    acct, err = get("me", {"fields": "username,followers_count,follows_count,media_count,account_type"})
+    acct_path = USER_ID or "me"
+    acct, err = get(acct_path, {"fields": "username,followers_count,follows_count,media_count,account_type"})
     res["account"] = acct
     if err:
         res["errors"]["account"] = err
@@ -84,7 +87,7 @@ def main(argv=None):
     acct_ins = {}
     # 日別（直近28日）
     for metric in ("reach", "follower_count"):
-        j, err = get("me/insights", {"metric": metric, "period": "day",
+        j, err = get(f"{acct_path}/insights", {"metric": metric, "period": "day",
                                      "since": now - 28 * 86400, "until": now})
         if err:
             res["errors"][f"account_{metric}_daily"] = err
@@ -95,7 +98,7 @@ def main(argv=None):
     # 合計値（直近28日を最大30日の窓で）
     for metric in ("reach", "views", "profile_views", "website_clicks", "accounts_engaged",
                    "total_interactions", "likes", "saves", "shares", "follows_and_unfollows"):
-        j, err = get("me/insights", {"metric": metric, "period": "day", "metric_type": "total_value",
+        j, err = get(f"{acct_path}/insights", {"metric": metric, "period": "day", "metric_type": "total_value",
                                      "since": now - 28 * 86400, "until": now})
         if err:
             res["errors"][f"account_{metric}_28d"] = err
@@ -105,7 +108,7 @@ def main(argv=None):
             acct_ins[f"{metric}_28d"] = tv.get("value") if not tv.get("breakdowns") else tv
     res["account_insights"] = acct_ins
 
-    j, err = get("me/media", {"fields": "id,caption,media_type,media_product_type,timestamp,like_count,"
+    j, err = get(f"{acct_path}/media", {"fields": "id,caption,media_type,media_product_type,timestamp,like_count,"
                                         "comments_count,permalink", "limit": a.limit})
     media = []
     if err:

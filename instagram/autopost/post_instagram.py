@@ -201,12 +201,12 @@ def check_public_url(url, session, timeout=config.HTTP_TIMEOUT_SEC):
 # ───────────────────────── Instagram API ─────────────────────────
 class InstagramClient:
     def __init__(self, token, user_id, session=None, sleep=time.sleep,
-                 host=config.GRAPH_HOST, version=config.API_VERSION):
+                 host=None, version=config.API_VERSION):
         self.token = token
         self.user_id = user_id
         self.s = session or requests.Session()
         self.sleep = sleep
-        self.base = f"{host}/{version}"
+        self.base = f"{(host or config.graph_host(token))}/{version}"
 
     def _check(self, r, what):
         if r.status_code != 200:

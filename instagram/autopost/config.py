@@ -39,10 +39,19 @@ GENERATED_BASE_URL = SITE_BASE_URL + "generated/"   # 文字入れ済み画像�
 VIDEO_BASE_URL = SITE_BASE_URL + "videos/"          # リール用動画（MP4）
 
 # ── Instagram API ────────────────────────────────────────
-# Instagram ログイン方式（graph.instagram.com）。バージョンは仕様書どおり v21.0。
-# ※ v21.0 は 2027年1月21日に提供終了予定（Meta公式の一覧より）。それまでに "v25.0" 等へ変更してください。
+# Instagram ログイン方式（IGAA… トークン）は graph.instagram.com。
+# Facebook のシステムユーザートークン（EAA…）は graph.facebook.com に送る（IGユーザーID経由）。
+# バージョンは仕様書どおり v21.0。v21.0 は 2027年1月21日に提供終了予定。それまでに更新してください。
 GRAPH_HOST = "https://graph.instagram.com"
+GRAPH_HOST_FACEBOOK = "https://graph.facebook.com"
 API_VERSION = "v21.0"
+
+
+def graph_host(token=""):
+    """トークンの種類に合わせて Graph のホストを返す。値はログに出さない。"""
+    if (token or "").startswith("EAA"):
+        return GRAPH_HOST_FACEBOOK
+    return GRAPH_HOST
 
 # 処理完了（status_code=FINISHED）を待つ時間
 IMAGE_POLL_INTERVAL_SEC = 3
