@@ -180,14 +180,20 @@ FEED = [
         headline="Ham & Egg Sandwich", info="¥780（税込）", subline="Thick-cut bread with egg, ham & lettuce",
         caption=cap(
             """
-            Ham & Egg Sandwich ¥780（税込）
-            ふんわり厚切りパンに、たっぷりのたまごとハム、シャキッとレタス。
+            今日のお昼、もう決まり？
+            Ham & Egg Sandwich です。
+            厚切りパンに、たまご、ハム、レタス。
             自社焙煎の「馬町ブレンド」（一杯 ¥580・税込）と一緒にどうぞ。
+
+            Ham & Egg Sandwich ¥780（税込）
             """,
             """
+            Today's midday meal, already decided?
+            This is our Ham & Egg Sandwich.
+            Thick cut bread with egg, ham and lettuce.
+            Have it with an Umamachi Blend (¥580 per cup, tax included).
+
             Ham & Egg Sandwich ¥780 (tax included)
-            Thick, fluffy bread packed with egg, ham and crisp lettuce.
-            Perfect with our house-roasted original, Umamachi Blend (¥580 per cup, tax included).
             """,
             "#umamachicoffee #umamachiblend #kyotocafe #kyotocoffee #sandwich #eggsandwich #kyoto"
             " #higashiyama #hameggsandwich #kyotofood #cafefood #kyototrip",
@@ -224,14 +230,14 @@ FEED = [
         headline="オムレツサンドイッチ", info="¥880（税込）", subline="Omelette Sandwich",
         caption=cap(
             """
-            馬町珈琲の「オムレツサンドイッチ」。
-            珈琲と一緒にどうぞ。
+            お昼は、オムレツサンド。
+            馬町珈琲の「オムレツサンドイッチ」です。
 
             オムレツサンドイッチ ¥880（税込）
             """,
             """
-            Our Omelette Sandwich.
-            Lovely with a cup of coffee.
+            Midday, with an omelette sandwich.
+            This is our Omelette Sandwich at Umamachi Coffee.
 
             Omelette Sandwich ¥880 (tax included)
             """,
@@ -248,12 +254,12 @@ FEED = [
         headline="店内に、ツリーを飾りました", info="", subline="Our Christmas tree is up in the shop",
         caption=cap(
             """
-            店内に、クリスマスツリーを飾りました。
+            店内、クリスマスです。
             きらきらのモールと、赤・緑・金のオーナメントが目印です。
             寒い日のひと休みに、温かい珈琲はいかがですか。
             """,
             """
-            Our Christmas tree is up in the shop.
+            Christmas is here, inside the shop.
             Look for the sparkly tinsel and the red, green and gold ornaments.
             How about a warm cup of coffee for a break on a cold day?
             """,
@@ -270,11 +276,13 @@ FEED = [
         headline="小さな雪だるまも、お出迎え", info="", subline="A little snowman is here to welcome you",
         caption=cap(
             """
-            小さな雪だるまと、フェルトのツリーもお出迎えしています。
+            小さな雪だるま、います。
+            フェルトのツリーと一緒にお出迎えしています。
             クリスマスまでの毎日を、珈琲と一緒にどうぞ。
             """,
             """
-            A little snowman and a felt Christmas tree are here to welcome you.
+            There's a little snowman in the shop.
+            He's here with a felt tree to welcome you.
             Enjoy the days leading up to Christmas with a cup of coffee.
             """,
             BASE_TAGS + " #snowman #christmasdecor #christmasseason #kyototrip #wintercafe #coffeebreak #japancafe",
@@ -310,18 +318,18 @@ FEED = [
         headline="珈琲豆、100gから", info="100g ¥880 ／ 200g ¥1,560（税込）", subline="Coffee beans from 100 g",
         caption=cap(
             """
-            自家焙煎の珈琲豆を販売しています。
-            100gから、100g単位でお求めいただけます。
+            おうちの珈琲、馬町の豆にしませんか？
+            馬町ブレンドの豆を、100gから100g単位で販売しています。
 
             100g ¥880 ／ 200g ¥1,560（税込）
             """,
             """
-            Our house-roasted coffee beans are available to take home.
-            Sold from 100 g, in 100 g steps.
+            Why not brew Umamachi beans at home?
+            We sell our Umamachi Blend beans in 100 g units, starting from 100 g.
 
             100 g ¥880 / 200 g ¥1,560 (tax included)
             """,
-            BASE_TAGS + " #coffeebeans #houseroasted #homecoffee #coffeeroaster #roastery #kyotosouvenir",
+            BASE_TAGS + " #coffeebeans #houseroasted #homecoffee #kyotosouvenir #kyototrip #visitkyoto",
             cta=CTA_SAVE,
         ),
         months=None,
@@ -434,14 +442,14 @@ FEED = [
         headline="カフェラテ", info="¥630（税込）", subline="Caffè latte",
         caption=cap(
             """
-            馬町ブレンドと同じ豆のエスプレッソに、ミルクを合わせたカフェラテ。
-            やさしい味わいの一杯です。
+            カフェラテ、¥630です。
+            馬町ブレンドと同じ豆のエスプレッソに、ミルクを合わせています。
 
             カフェラテ ¥630（税込）
             """,
             """
-            Our caffè latte: espresso from the same beans as the Umamachi Blend, with milk.
-            A gentle, comforting cup.
+            Caffè latte, ¥630.
+            Espresso from the same beans as the Umamachi Blend, with milk.
 
             Caffè latte ¥630 (tax included)
             """,
