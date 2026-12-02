@@ -145,13 +145,13 @@ FEED = [
         id="f05-visit",
         photo="exterior.jpg", crop=(0.0, 0.0, 1.0, 0.92), focus=(0.5, 0.5),
         layout="photo", position="top",
-        headline="東山・馬町の珈琲店", info="9:00〜17:00 ／ 定休日なし", subline="Open 9:00–17:00, no regular closing day",
+        headline="東山・馬町の珈琲店", info="10:00〜17:00 ／ 定休日なし", subline="Open 10:00–17:00, no regular closing day",
         caption=cap(
             """
             京都・東山の自家焙煎珈琲店、馬町珈琲です。
 
             京都市東山区常盤町459-13
-            営業時間 9:00〜17:00
+            営業時間 10:00〜17:00
             定休日なし
             TEL 075-741-8779
             """,
@@ -160,7 +160,7 @@ FEED = [
             Look for UMAMACHI COFFEE when you're nearby.
 
             459-13 Tokiwacho, Higashiyama-ku, Kyoto
-            Open 9:00–17:00, no regular closing day
+            Open 10:00–17:00, no regular closing day
             TEL 075-741-8779
             """,
             BASE_TAGS + " #kyototrip #visitkyoto #kyotojapan #coffeeshop #houseroasted #japancafe",
@@ -453,12 +453,12 @@ FEED = [
         enabled=False,   # 2026-12-02 停止（ロゴカードで反応が弱いため）
         photo="logo-horse.jpg", crop=None, focus=(0.5, 0.5),
         layout="card", position="bottom",
-        headline="9:00〜17:00", info="定休日なし", subline="Open 9:00–17:00 · No regular closing day",
+        headline="10:00〜17:00", info="定休日なし", subline="Open 10:00–17:00 · No regular closing day",
         caption=cap(
             """
             営業時間のご案内です。
 
-            営業時間 9:00〜17:00
+            営業時間 10:00〜17:00
             定休日なし
             京都市東山区常盤町459-13
             TEL 075-741-8779
@@ -468,7 +468,7 @@ FEED = [
             """
             Our opening hours.
 
-            Open 9:00–17:00
+            Open 10:00–17:00
             No regular closing day
             459-13 Tokiwacho, Higashiyama-ku, Kyoto
             TEL 075-741-8779
@@ -558,7 +558,7 @@ FEED = [
 # =====================================================================
 STORIES = [
     dict(id="s01-hours", photo="logo-horse.jpg", crop=None, focus=(0.5, 0.5), layout="card", position="bottom",
-         headline="営業時間 9:00〜17:00", info="定休日なし", subline="Open 9:00–17:00 · No regular closing day"),
+         headline="営業時間 10:00〜17:00", info="定休日なし", subline="Open 10:00–17:00 · No regular closing day"),
     # TODO: 珈琲豆の袋の写真が届いたら差し替える
     dict(id="s02-beans", photo="roaster-poster.jpg", crop=(0.0, 0.55, 1.0, 1.0), focus=(0.25, 0.5), layout="photo", position="top",
          headline="珈琲豆、100gから", info="100g ¥880 ／ 200g ¥1,560（税込）", subline="House-roasted coffee beans"),
@@ -646,12 +646,12 @@ REELS = [
         caption=cap(
             """
             京都・東山の馬町珈琲です。
-            営業時間 9:00〜17:00、定休日なし。
+            営業時間 10:00〜17:00、定休日なし。
             京都市東山区常盤町459-13
             """,
             """
             UMAMACHI COFFEE in Higashiyama, Kyoto.
-            Open 9:00–17:00, no regular closing day.
+            Open 10:00–17:00, no regular closing day.
             459-13 Tokiwacho, Higashiyama-ku, Kyoto
             """,
             BASE_TAGS + " #coffeeshop #kyototrip #visitkyoto #cafereels #houseroasted #japancafe",

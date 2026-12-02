@@ -160,7 +160,7 @@ def test_confirmed_facts_spelled_correctly():
     joined = "\n".join(c for _, c in all_captions())
     assert "京都市東山区常盤町459-13" in joined
     assert "075-741-8779" in joined
-    assert "9:00〜17:00" in joined
+    assert "10:00〜17:00" in joined
     assert "GIESEN" in joined and "オランダ" in joined
 
 
