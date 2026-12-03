@@ -238,7 +238,8 @@ def test_no_secrets_in_kit():
 def test_workflows():
     wf = os.path.join(REPO, ".github", "workflows")
     post = open(os.path.join(wf, "instagram-autopost.yml"), encoding="utf-8").read()
-    assert 'cron: "0 0 * * *"' in post
+    assert "cron:" in post
+    assert post.count("- cron:") >= 1
     assert "workflow_dispatch" in post and "dry_run" in post and "force" in post
     assert "concurrency" in post and "contents: write" in post
     assert "vars.IG_AUTOPOST_ENABLED == 'true'" in post

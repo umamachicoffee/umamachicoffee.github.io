@@ -263,8 +263,11 @@ def test_network_exception_message_does_not_leak_token(paths, no_reels):
 
 
 # ───────── リール ─────────
-def test_reel_skipped_cleanly_when_no_videos(paths, capsys):
-    assert all(not r.get("video") for r in content.REELS)          # 現在は動画なし
+def test_reel_skipped_cleanly_when_no_videos(paths, capsys, monkeypatch):
+    monkeypatch.setattr(content, "REELS", [
+        dict(id="r01", video=None, caption="c"),
+        dict(id="r02", video="", caption="c"),
+    ])
     s = FakeSession()
     # 2026-10-16 は金曜日（CADENCE の reel 曜日）
     assert run(paths, argv=["--only", "reel"], session=s, clock=clock_at(2026, 10, 16)) == 0
@@ -398,3 +401,142 @@ def test_jst_date_used_not_utc(paths, no_reels):
     s = FakeSession()
     assert run(paths, session=s, clock=lambda: utc.astimezone(pi.JST)) == 0
     assert json.load(open(paths[0]))["feed"]["last_posted_date"] == "2026-10-13"
+
+# ───────── 営業時間外の先送りと繰り越し ─────────
+def test_schedule_outside_window_does_not_post_or_change_state(paths, no_reels, capsys):
+    s = FakeSession()
+    env = dict(ENV_OK, GITHUB_EVENT_NAME="schedule", IG_AUTOPOST_ENABLED="true")
+    before = json.load(open(paths[0]))
+    # 2026-12-03 5:56 JST は 8〜17 時の外（実際に遅れた定時実行）
+    assert run(paths, env=env, session=s, clock=clock_at(2026, 12, 3, 5, 56)) == 0
+    assert s.graph_calls() == []
+    assert json.load(open(paths[0])) == before
+    assert "先送り" in capsys.readouterr().out
+
+
+def test_manual_run_outside_window_still_posts(paths, no_reels):
+    s = FakeSession()
+    assert run(paths, session=s, clock=clock_at(2026, 12, 3, 5, 56)) == 0
+    assert len([c for c in s.calls if c[1].endswith("/media_publish")]) == 2
+
+
+def test_catch_up_dates_skips_non_due_days():
+    st = pi.default_state()
+    st["reel"]["last_posted_date"] = "2026-11-27"   # 金曜
+    # 2026-12-04 も金曜。間の土〜木は CADENCE 外なので含まれない
+    days = pi.catch_up_dates("reel", st, dt.date(2026, 12, 4))
+    assert days == [dt.date(2026, 12, 4)]
+    st["feed"]["last_posted_date"] = "2026-12-01"
+    assert pi.catch_up_dates("feed", st, dt.date(2026, 12, 4)) == [
+        dt.date(2026, 12, 2), dt.date(2026, 12, 3), dt.date(2026, 12, 4)
+    ]
+    st["feed"]["last_posted_date"] = "2026-12-04"
+    assert pi.catch_up_dates("feed", st, dt.date(2026, 12, 4)) == []
+    assert pi.catch_up_dates("feed", st, dt.date(2026, 12, 4), force=True) == [dt.date(2026, 12, 4)]
+    st["feed"]["last_posted_date"] = None
+    assert pi.catch_up_dates("feed", st, dt.date(2026, 12, 4)) == [dt.date(2026, 12, 4)]
+
+
+def test_catch_up_posts_one_item_per_missed_due_day(paths, monkeypatch):
+    feed = [
+        dict(id="fa", photo="a.jpg", caption="a", enabled=True),
+        dict(id="fb", photo="b.jpg", caption="b", enabled=True),
+        dict(id="fc", photo="c.jpg", caption="c", enabled=True),
+        dict(id="fd", photo="d.jpg", caption="d", enabled=True),
+    ]
+    stories = [
+        dict(id="sa", photo="a.jpg", enabled=True),
+        dict(id="sb", photo="b.jpg", enabled=True),
+        dict(id="sc", photo="c.jpg", enabled=True),
+        dict(id="sd", photo="d.jpg", enabled=True),
+    ]
+    monkeypatch.setattr(content, "FEED", feed)
+    monkeypatch.setattr(content, "STORIES", stories)
+    monkeypatch.setattr(content, "REELS", [dict(id="r1", video="r.mp4", caption="c")])
+    st = pi.default_state()
+    st["feed"].update({"last_index": 0, "last_posted_date": "2026-12-01", "last_id": "fa",
+                       "history": {"fa": "2026-12-01"}})
+    st["story"].update({"last_index": 0, "last_posted_date": "2026-12-01", "last_id": "sa"})
+    st["reel"].update({"last_index": -1, "last_posted_date": "2026-11-27"})
+    pi.save_state(st, paths[0])
+    s = FakeSession()
+    assert run(paths, session=s, clock=clock_at(2026, 12, 4, 9, 0)) == 0
+    media = [c for c in s.calls if c[1].endswith("/media")]
+    feed_ids = [c[2]["image_url"].rsplit("/", 1)[-1] for c in media if "image_url" in c[2] and "/feed/" in c[2]["image_url"]]
+    story_ids = [c[2]["image_url"].rsplit("/", 1)[-1] for c in media if c[2].get("media_type") == "STORIES"]
+    reel_ids = [c[2]["video_url"].rsplit("/", 1)[-1] for c in media if c[2].get("media_type") == "REELS"]
+    assert feed_ids == ["fb.jpg", "fc.jpg", "fd.jpg"]
+    assert story_ids == ["sb.jpg", "sc.jpg", "sd.jpg"]
+    assert reel_ids == ["r.mp4"]
+    st = json.load(open(paths[0]))
+    assert st["feed"]["last_id"] == "fd" and st["feed"]["last_posted_date"] == "2026-12-04"
+    assert st["story"]["last_id"] == "sd" and st["story"]["last_posted_date"] == "2026-12-04"
+    assert st["reel"]["last_id"] == "r1" and st["reel"]["last_posted_date"] == "2026-12-04"
+
+
+def test_catch_up_respects_start_date_and_history(paths, monkeypatch, capsys):
+    feed = [
+        dict(id="old", photo="a.jpg", caption="old", enabled=True),
+        dict(id="f17-ham-egg-sandwich", photo="b.jpg", caption="new", enabled=True, start_date="2026-12-03"),
+        dict(id="f18", photo="c.jpg", caption="later", enabled=True, start_date="2026-12-05"),
+    ]
+    monkeypatch.setattr(content, "FEED", feed)
+    monkeypatch.setattr(content, "STORIES", [])
+    monkeypatch.setattr(content, "REELS", [dict(id="r", video=None, caption="x")])
+    st = pi.default_state()
+    st["feed"].update({"last_index": 0, "last_posted_date": "2026-11-30", "last_id": "old",
+                       "history": {"old": "2026-11-30"}})
+    pi.save_state(st, paths[0])
+    s = FakeSession()
+    assert run(paths, argv=["--only", "feed"], session=s, clock=clock_at(2026, 12, 4, 9, 0)) == 0
+    media = [c for c in s.calls if c[1].endswith("/media")]
+    assert len(media) == 1
+    assert media[0][2]["image_url"].endswith("/f17-ham-egg-sandwich.jpg")
+    st = json.load(open(paths[0]))
+    assert st["feed"]["last_id"] == "f17-ham-egg-sandwich"
+    assert st["feed"]["last_posted_date"] == "2026-12-03"  # 枠の日付。12/4 は項目なし
+    out = capsys.readouterr().out
+    assert "2026-12-01 は投稿できる項目がありません" in out
+    assert "2026-12-02 は投稿できる項目がありません" in out
+    assert "2026-12-04 は投稿できる項目がありません" in out
+
+
+def test_catch_up_dry_run_advances_selection_without_writing_state(paths, monkeypatch, capsys):
+    stories = [
+        dict(id="sa", photo="a.jpg", enabled=True),
+        dict(id="sb", photo="b.jpg", enabled=True),
+        dict(id="sc", photo="c.jpg", enabled=True),
+    ]
+    monkeypatch.setattr(content, "FEED", [])
+    monkeypatch.setattr(content, "STORIES", stories)
+    monkeypatch.setattr(content, "REELS", [dict(id="r", video=None, caption="x")])
+    st = pi.default_state()
+    st["story"].update({"last_index": 0, "last_posted_date": "2026-12-01", "last_id": "sa"})
+    pi.save_state(st, paths[0])
+    before = json.load(open(paths[0]))
+    s = FakeSession()
+    assert run(paths, argv=["--dry-run", "--only", "story"], session=s, clock=clock_at(2026, 12, 3, 9, 0)) == 0
+    out = capsys.readouterr().out
+    assert "sb" in out and "sc" in out
+    assert "（2026-12-02 分）" in out and "sc" in out
+    assert s.graph_calls() == []
+    assert json.load(open(paths[0])) == before
+
+
+def test_outside_window_then_in_window_catches_up(paths, no_reels):
+    s = FakeSession()
+    env = dict(ENV_OK, GITHUB_EVENT_NAME="schedule", IG_AUTOPOST_ENABLED="true")
+    st = pi.default_state()
+    st["feed"].update({"last_index": 0, "last_posted_date": "2026-12-01", "last_id": content.FEED[0]["id"]})
+    st["story"].update({"last_index": 0, "last_posted_date": "2026-12-01", "last_id": content.STORIES[0]["id"]})
+    pi.save_state(st, paths[0])
+    assert run(paths, env=env, session=s, clock=clock_at(2026, 12, 2, 0, 15)) == 0
+    assert s.graph_calls() == []
+    assert json.load(open(paths[0]))["feed"]["last_posted_date"] == "2026-12-01"
+    s2 = FakeSession()
+    assert run(paths, env=env, session=s2, clock=clock_at(2026, 12, 2, 9, 0)) == 0
+    published = [c for c in s2.calls if c[1].endswith("/media_publish")]
+    assert len(published) == 2
+    st = json.load(open(paths[0]))
+    assert st["feed"]["last_posted_date"] == "2026-12-02"
+    assert st["story"]["last_posted_date"] == "2026-12-02"

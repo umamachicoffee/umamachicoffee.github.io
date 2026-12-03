@@ -9,7 +9,8 @@ GitHub Actions から1日1回（日本時間9:00ごろ）実行されます。
 - アクセストークン(IG_ACCESS_TOKEN)とユーザーID(IG_USER_ID)は環境変数からだけ読みます。ファイルやログには書きません。
 - 種類（feed / story / reel）ごとに「次に投稿する番号」と「最後に投稿した日（日本時間）」を state.json に記録します。
 - 記録を更新するのは、その種類の投稿が成功したときだけ。失敗したら次回、同じものから再挑戦します。
-- 同じ日に同じ種類を2回投稿しません（--force を付けたときだけ例外）。
+- 同じ日に同じ種類を2回投稿しません（--force を付けたときだけ例外）。ただし繰り越し分は、未投稿の投稿日ごとに1件ずつ、同じ実行で出します。
+- 定時実行が営業時間外（config.SCHEDULE_WINDOW_JST の外）になったときは投稿せず、state.json は変えません。次の営業時間内の実行で、last_posted_date の翌日から繰り越します。同じ項目の二重投稿は history と last_index で防ぎます。
 - 1つの種類が失敗しても、ほかの種類は続けます。1つでも失敗したら終了コード1（Actions が赤くなります）。
 - 定時実行（schedule）は、リポジトリ変数 IG_AUTOPOST_ENABLED が "true" のときだけ動きます。
 """
@@ -331,6 +332,35 @@ def merge_remote_state(state, env, state_path):
     return state
 
 
+def catch_up_dates(kind, state, today, force=False):
+    """last_posted_date の翌日から今日まで、投稿日（CADENCE）に当たる日を古い順に返す。
+
+    定時実行が営業時間外で投稿できなかった分を、次の営業時間内で繰り越すため。
+    初回（last_posted_date なし）は今日だけ。今日すでに投稿済みなら空（--force のときだけ今日を含める）。
+    """
+    max_n = int(getattr(config, "CATCH_UP_MAX_PER_TYPE", 7) or 7)
+    last_s = state[kind].get("last_posted_date")
+    last = None
+    if last_s:
+        try:
+            last = dt.date.fromisoformat(last_s)
+        except ValueError:
+            last = None
+    if last is None or last > today:
+        candidates = [today]
+    elif last == today:
+        candidates = [today] if force else []
+    else:
+        candidates = []
+        d = last + dt.timedelta(days=1)
+        while d <= today:
+            candidates.append(d)
+            d += dt.timedelta(days=1)
+        if len(candidates) > max_n:
+            candidates = candidates[:max_n]
+    return [d for d in candidates if is_due(kind, d)[0]]
+
+
 def outside_window(env, now):
     """定時実行が混雑で遅れたとき、営業時間外（config.SCHEDULE_WINDOW_JST の外）には投稿しない。手動実行は対象外。"""
     if env.get("GITHUB_EVENT_NAME") != "schedule":
@@ -364,7 +394,8 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
     today_s = today.isoformat()
     if outside_window(env, now):
         start, end = config.SCHEDULE_WINDOW_JST
-        print(f"定時実行が遅れて {now.strftime('%H:%M')} になったため、今日は投稿しません（投稿は {start}:00〜{end}:00 のみ）。")
+        print(f"定時実行が遅れて {now.strftime('%H:%M')} JST になったため、投稿を先送りします"
+              f"（投稿は {start}:00〜{end}:00 JST）。次の営業時間内の実行で繰り越します。")
         return 0
     state = load_state(state_path)
     if not args.dry_run:
@@ -379,47 +410,64 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
         label = TYPE_LABEL[kind]
         if kind not in args.types:
             continue
-        due, why = is_due(kind, today)
-        if not due:
-            print(f"{prefix}{label}: スキップ ― {why}")
+        due_today, why = is_due(kind, today)
+        slots = catch_up_dates(kind, state, today, force=args.force)
+        if not slots:
+            if not due_today:
+                print(f"{prefix}{label}: スキップ ― {why}")
+            elif state[kind].get("last_posted_date") == today_s and not args.force:
+                print(f"{prefix}{label}: スキップ ― 今日（{today_s}）はすでに投稿済み（二重投稿防止）")
+            else:
+                print(f"{prefix}{label}: スキップ ― 投稿できる項目がありません（content.py が空、動画未登録、または最近投稿したものだけ）")
             continue
-        if state[kind].get("last_posted_date") == today_s and not args.force:
-            print(f"{prefix}{label}: スキップ ― 今日（{today_s}）はすでに投稿済み（二重投稿防止）")
-            continue
-        idx = pick_next(kind, state, today)
-        if idx is None:
-            print(f"{prefix}{label}: スキップ ― 投稿できる項目がありません（content.py が空、動画未登録、または最近投稿したものだけ）")
-            continue
-        entry = entries_for(kind)[idx]
-        url = media_url(kind, entry)
-        params = build_params(kind, entry, url)
 
-        if args.dry_run:
-            print(f"{prefix}{label}: 投稿予定 #{idx} {entry['id']}")
-            print(f"    URL: {url}")
+        posted_ids = set()
+        for slot in slots:
+            idx = pick_next(kind, state, slot)
+            if idx is None:
+                print(f"{prefix}{label}: {slot.isoformat()} は投稿できる項目がありません"
+                      "（content.py が空、動画未登録、または最近投稿したものだけ）")
+                continue
+            entry = entries_for(kind)[idx]
+            if entry["id"] in posted_ids:
+                print(f"{prefix}{label}: {slot.isoformat()} はすでにこの実行で選んだ項目のためスキップ（二重投稿防止）")
+                continue
+            url = media_url(kind, entry)
+            params = build_params(kind, entry, url)
+            slot_note = f"（{slot.isoformat()} 分）" if slot != today else ""
+
+            if args.dry_run:
+                print(f"{prefix}{label}: 投稿予定 #{idx} {entry['id']}{slot_note}")
+                print(f"    URL: {url}")
+                try:
+                    check_public_url(url, session)
+                    print("    公開URLの確認: OK")
+                except PostError as e:
+                    print(f"    公開URLの確認: NG ― {e}")
+                    failures += 1
+                if params.get("caption"):
+                    print("    キャプション:\n" + "\n".join("      " + line for line in params["caption"].splitlines()))
+                # 次の繰り越し日の選択のためメモリ上だけ進める（ファイルには書かない）
+                state[kind]["last_index"] = idx
+                if getattr(config, "REPEAT_MIN_DAYS", {}).get(kind):
+                    state[kind].setdefault("history", {})[entry["id"]] = today_s
+                posted_ids.add(entry["id"])
+                continue
+
             try:
                 check_public_url(url, session)
-                print("    公開URLの確認: OK")
-            except PostError as e:
-                print(f"    公開URLの確認: NG ― {e}")
+                media_id = client.post(kind, params)
+            except Exception as e:  # noqa: BLE001  1種類の失敗で他を止めない
                 failures += 1
-            if params.get("caption"):
-                print("    キャプション:\n" + "\n".join("      " + line for line in params["caption"].splitlines()))
-            continue
-
-        try:
-            check_public_url(url, session)
-            media_id = client.post(kind, params)
-        except Exception as e:  # noqa: BLE001  1種類の失敗で他を止めない
-            failures += 1
-            log("FAIL", f"{kind} #{idx} {entry['id']} {url} ― {e}")
-            continue
-        state[kind].update({"last_index": idx, "last_posted_date": today_s,
-                            "last_media_id": media_id, "last_id": entry["id"]})
-        if getattr(config, "REPEAT_MIN_DAYS", {}).get(kind):
-            state[kind].setdefault("history", {})[entry["id"]] = today_s
-        save_state(state, state_path)        # 成功した種類だけ、すぐ記録
-        log("OK", f"{kind} #{idx} {entry['id']} media_id={media_id}")
+                log("FAIL", f"{kind} #{idx} {entry['id']} {url} ― {e}")
+                continue
+            state[kind].update({"last_index": idx, "last_posted_date": slot.isoformat(),
+                                "last_media_id": media_id, "last_id": entry["id"]})
+            if getattr(config, "REPEAT_MIN_DAYS", {}).get(kind):
+                state[kind].setdefault("history", {})[entry["id"]] = today_s
+            save_state(state, state_path)        # 成功した種類だけ、すぐ記録
+            posted_ids.add(entry["id"])
+            log("OK", f"{kind} #{idx} {entry['id']} media_id={media_id} slot={slot.isoformat()}")
 
     if args.dry_run:
         show_insights(env, token, user_id, session_given)

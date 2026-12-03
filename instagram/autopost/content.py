@@ -671,7 +671,7 @@ REELS = [
             A day at Umamachi Coffee, like a scene from a film.
             Take your time with our house-roasted original, Umamachi Blend.
             """,
-            "#umamachicoffee #umamachiblend #kyotocoffee #kyotocafe #coffeeroaster #kyoto #reels",
+            "#umamachicoffee #umamachiblend #kyotocoffee #kyotocafe #coffeeroaster #kyoto #reels #higashiyama #kyototrip #visitkyoto #japancafe",
         ),
     ),
     dict(
