@@ -98,3 +98,9 @@
 2026-11-30 16:20:40 JST [OK] feed #6 f16-xmas-snowman media_id=18111898586265119
 2026-11-30 16:20:50 JST [OK] story #3 s11-xmas-snowman media_id=18114588497180405
 2026-12-01 15:01:30 JST [OK] reel #3 r04-cinematic media_id=18501280027105198
+2026-12-04 09:01:31 JST [OK] feed #5 f17-ham-egg-sandwich media_id=18081396659438439 slot=2026-12-03
+2026-12-04 09:01:44 JST [OK] story #4 s03-kyoto-moon-burger media_id=18080585630744285 slot=2026-12-01
+2026-12-04 09:01:54 JST [OK] story #5 s04-interior media_id=18396817006239374 slot=2026-12-02
+2026-12-04 09:02:06 JST [OK] story #6 s05-espresso media_id=18112910300526408 slot=2026-12-03
+2026-12-04 09:02:19 JST [OK] story #8 s07-roasting media_id=18122814557586421 slot=2026-12-04
+2026-12-04 09:03:05 JST [OK] reel #4 r05-cappuccino-shot media_id=18119421761602833 slot=2026-12-04
