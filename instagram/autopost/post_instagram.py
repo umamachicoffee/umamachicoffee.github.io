@@ -7,8 +7,9 @@ GitHub Actions から1日1回（日本時間9:00ごろ）実行されます。
 
 ルール
 - アクセストークン(IG_ACCESS_TOKEN)とユーザーID(IG_USER_ID)は環境変数からだけ読みます。ファイルやログには書きません。
-- 種類（feed / story / reel）ごとに「次に投稿する番号」と「最後に投稿した日（日本時間）」を state.json に記録します。
+- 種類（feed / story / reel）ごとに「次に投稿する番号」と「最後に投稿した日（日本時間）」と、項目ごとの投稿履歴（history）を state.json に記録します。
 - 記録を更新するのは、その種類の投稿が成功したときだけ。失敗したら次回、同じものから再挑戦します。
+- リールは history（無ければ post_log と last_id から補完）を見て、21日以内に出した項目は選びません。出せるリールが無ければその日はリールなし（再掲で埋めない）。フィード・ストーリーは通常どおり出します。
 - 同じ日に同じ種類を2回投稿しません（--force を付けたときだけ例外）。ただし繰り越し分は、未投稿の投稿日ごとに1件ずつ、同じ実行で出します。
 - config.SKIP_DATES に入っている日付・種類は投稿しない。last_index も last_posted_date も進めない（次の投稿日に回す。繰り越しでもその日は枠にしない）。
 - 定時実行が営業時間外（config.SCHEDULE_WINDOW_JST の外）になったときは投稿せず、state.json は変えません。次の営業時間内の実行で、last_posted_date の翌日から繰り越します。同じ項目の二重投稿は history と last_index で防ぎます。
@@ -19,6 +20,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 
@@ -135,6 +137,57 @@ def posted_recently(kind, state, entry, today):
         return (today - dt.date.fromisoformat(last)).days < days
     except ValueError:
         return False
+
+
+_LOG_OK = re.compile(
+    r"^(\d{4}-\d{2}-\d{2}) \d{2}:\d{2}:\d{2} JST \[OK\] (feed|story|reel) #\d+ (\S+)"
+)
+
+
+def parse_log_history(log_path):
+    """post_log.txt の成功行から、種類ごと・項目ごとの最終投稿日を集める。"""
+    out = {t: {} for t in TYPES}
+    if not log_path or not os.path.exists(log_path):
+        return out
+    with open(log_path, encoding="utf-8") as f:
+        for line in f:
+            m = _LOG_OK.match(line.strip())
+            if not m:
+                continue
+            date_s, kind, entry_id = m.group(1), m.group(2), m.group(3)
+            prev = out[kind].get(entry_id)
+            if not prev or date_s > prev:
+                out[kind][entry_id] = date_s
+    return out
+
+
+def seed_history(state, log_path=LOG_PATH, kinds=("reel",)):
+    """history が無い項目だけ、post_log と last_id から埋める（既存の history は上書きしない）。
+
+    本番の state.json を手で書き換えず、読み込み時にメモリ上で補完する。
+    次にいずれかの投稿が成功して save_state されたとき、補完分もファイルに残る。
+    """
+    from_log = parse_log_history(log_path)
+    for t in kinds:
+        rec = state[t]
+        hist = dict(rec.get("history") or {})
+        changed = False
+        for eid, date_s in from_log.get(t, {}).items():
+            if eid not in hist:
+                hist[eid] = date_s
+                changed = True
+        last_id, last_date = rec.get("last_id"), rec.get("last_posted_date")
+        if last_id and last_date and last_id not in hist:
+            hist[last_id] = last_date
+            changed = True
+        if changed:
+            rec["history"] = hist
+    return state
+
+
+def record_history(state, kind, entry_id, date_s):
+    """投稿が成功した項目の日付を history に残す（種類を問わず）。"""
+    state[kind].setdefault("history", {})[entry_id] = date_s
 
 
 def pick_next(kind, state, today):
@@ -360,9 +413,12 @@ def catch_up_dates(kind, state, today, force=False):
         while d <= today:
             candidates.append(d)
             d += dt.timedelta(days=1)
-        if len(candidates) > max_n:
-            candidates = candidates[:max_n]
-    return [d for d in candidates if is_due(kind, d)[0]]
+    # 上限は暦日ではなく「投稿日」（CADENCE に当たる日）。週1のリールを
+    # 21日ルールで休んだあとでも、次の金曜を繰り越し対象に残すため。
+    due = [d for d in candidates if is_due(kind, d)[0]]
+    if last is not None and last < today and len(due) > max_n:
+        due = due[:max_n]
+    return due
 
 
 def outside_window(env, now):
@@ -404,6 +460,7 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
     state = load_state(state_path)
     if not args.dry_run:
         state = merge_remote_state(state, env, state_path)
+    seed_history(state, log_path)
     client = None if args.dry_run else InstagramClient(token, user_id, session=session, sleep=sleep)
     failures = 0
     prefix = "[DRY RUN] " if args.dry_run else ""
@@ -453,8 +510,7 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
                     print("    キャプション:\n" + "\n".join("      " + line for line in params["caption"].splitlines()))
                 # 次の繰り越し日の選択のためメモリ上だけ進める（ファイルには書かない）
                 state[kind]["last_index"] = idx
-                if getattr(config, "REPEAT_MIN_DAYS", {}).get(kind):
-                    state[kind].setdefault("history", {})[entry["id"]] = today_s
+                record_history(state, kind, entry["id"], today_s)
                 posted_ids.add(entry["id"])
                 continue
 
@@ -467,8 +523,7 @@ def run(argv=None, env=None, session=None, sleep=time.sleep, clock=now_jst,
                 continue
             state[kind].update({"last_index": idx, "last_posted_date": slot.isoformat(),
                                 "last_media_id": media_id, "last_id": entry["id"]})
-            if getattr(config, "REPEAT_MIN_DAYS", {}).get(kind):
-                state[kind].setdefault("history", {})[entry["id"]] = today_s
+            record_history(state, kind, entry["id"], today_s)
             save_state(state, state_path)        # 成功した種類だけ、すぐ記録
             posted_ids.add(entry["id"])
             log("OK", f"{kind} #{idx} {entry['id']} media_id={media_id} slot={slot.isoformat()}")

@@ -437,6 +437,22 @@ def test_catch_up_dates_skips_non_due_days():
     assert pi.catch_up_dates("feed", st, dt.date(2026, 12, 4)) == [dt.date(2026, 12, 4)]
 
 
+def test_catch_up_limits_due_days_not_calendar_days():
+    """リールを休んだあとでも、暦日7日で次の金曜が消えない（上限は投稿日7件）。"""
+    st = pi.default_state()
+    st["reel"]["last_posted_date"] = "2026-12-04"
+    assert pi.catch_up_dates("reel", st, dt.date(2026, 12, 25)) == [
+        dt.date(2026, 12, 11), dt.date(2026, 12, 18), dt.date(2026, 12, 25)
+    ]
+    # フィードは毎日なので、従来どおり最大7日分
+    st["feed"]["last_posted_date"] = "2026-12-01"
+    assert pi.catch_up_dates("feed", st, dt.date(2026, 12, 20)) == [
+        dt.date(2026, 12, 2), dt.date(2026, 12, 3), dt.date(2026, 12, 4),
+        dt.date(2026, 12, 5), dt.date(2026, 12, 6), dt.date(2026, 12, 7),
+        dt.date(2026, 12, 8),
+    ]
+
+
 def test_catch_up_posts_one_item_per_missed_due_day(paths, monkeypatch):
     feed = [
         dict(id="fa", photo="a.jpg", caption="a", enabled=True),
@@ -643,3 +659,159 @@ def test_skip_dates_dec19_does_not_post_or_advance_index(paths, monkeypatch, cap
     assert st["story"]["last_index"] == 2 and st["story"]["last_id"] == "sc"
     assert st["story"]["last_posted_date"] == "2026-12-20"
     assert st["reel"]["last_posted_date"] == "2026-12-18"
+
+
+# ───────── リールの21日再掲禁止 ─────────
+def _posted_ids(session):
+    media = [c for c in session.calls if c[1].endswith("/media")]
+    feed_ids = [c[2]["image_url"].rsplit("/", 1)[-1] for c in media
+                if "image_url" in c[2] and "/feed/" in c[2]["image_url"]]
+    story_ids = [c[2]["image_url"].rsplit("/", 1)[-1] for c in media
+                 if c[2].get("media_type") == "STORIES"]
+    reel_ids = [c[2]["video_url"].rsplit("/", 1)[-1] for c in media
+                if c[2].get("media_type") == "REELS"]
+    return feed_ids, story_ids, reel_ids
+
+
+def test_repeat_min_days_includes_reel_and_leaves_other_settings():
+    """リールにも21日ルールを入れる。CADENCE・SKIP_DATES・投稿窓は変えない。"""
+    assert config.REPEAT_MIN_DAYS["feed"] == 21
+    assert config.REPEAT_MIN_DAYS["reel"] == 21
+    assert "story" not in config.REPEAT_MIN_DAYS
+    assert config.CADENCE["reel"] == {"enabled": True, "days": ["fri"]}
+    assert config.SKIP_DATES == {"2026-12-19": ["feed", "story"]}
+    assert config.SCHEDULE_WINDOW_JST == (8, 17)
+
+
+def test_r04_cinematic_stays_disabled():
+    r04 = next(e for e in content.REELS if e["id"] == "r04-cinematic")
+    assert r04.get("enabled") is False
+    assert r04.get("video")
+
+
+def test_parse_log_history_keeps_latest_ok_reel():
+    import tempfile
+    text = (
+        "# header\n"
+        "2026-12-01 15:01:30 JST [OK] reel #3 r04-cinematic media_id=18501280027105198\n"
+        "2026-12-01 15:02:00 JST [FAIL] reel #4 r05-cappuccino-shot https://example -- timeout\n"
+        "2026-12-04 09:03:05 JST [OK] reel #4 r05-cappuccino-shot media_id=18119421761602833 slot=2026-12-04\n"
+        "2026-11-20 10:00:00 JST [OK] reel #4 r05-cappuccino-shot media_id=old\n"
+    )
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", delete=False) as f:
+        f.write(text)
+        path = f.name
+    hist = pi.parse_log_history(path)
+    assert hist["reel"]["r04-cinematic"] == "2026-12-01"
+    assert hist["reel"]["r05-cappuccino-shot"] == "2026-12-04"  # 新しい日付を採用。FAILは無視
+    assert hist["feed"] == {}
+
+
+def test_seed_history_fills_from_log_and_last_id_without_overwrite(tmp_path):
+    log = tmp_path / "post_log.txt"
+    log.write_text(
+        "2026-12-01 15:01:30 JST [OK] reel #3 r04-cinematic media_id=1\n"
+        "2026-12-04 09:03:05 JST [OK] reel #4 r05-cappuccino-shot media_id=2 slot=2026-12-04\n",
+        encoding="utf-8",
+    )
+    st = pi.default_state()
+    st["reel"].update({"last_index": 4, "last_posted_date": "2026-12-04", "last_id": "r05-cappuccino-shot",
+                       "history": {"r05-cappuccino-shot": "2026-11-01"}})
+    pi.seed_history(st, str(log))
+    assert st["reel"]["history"]["r05-cappuccino-shot"] == "2026-11-01"  # 既存は上書きしない
+    assert st["reel"]["history"]["r04-cinematic"] == "2026-12-01"
+
+    st2 = pi.default_state()
+    st2["reel"].update({"last_index": 4, "last_posted_date": "2026-12-04", "last_id": "r05-cappuccino-shot"})
+    empty = tmp_path / "empty.txt"
+    empty.write_text("# log\n", encoding="utf-8")
+    pi.seed_history(st2, str(empty))
+    assert st2["reel"]["history"] == {"r05-cappuccino-shot": "2026-12-04"}
+
+    st3 = pi.default_state()
+    pi.seed_history(st3, str(empty))
+    assert "history" not in st3["reel"]
+
+
+def test_reel_history_is_recorded_on_success(paths, monkeypatch):
+    monkeypatch.setattr(content, "REELS", [dict(id="r01", video="r01.mp4", caption="c")])
+    s = FakeSession()
+    assert run(paths, argv=["--only", "reel"], session=s, clock=clock_at(2026, 10, 16)) == 0
+    st = json.load(open(paths[0]))
+    assert st["reel"]["last_id"] == "r01"
+    assert st["reel"]["history"]["r01"] == "2026-10-16"
+
+
+def test_reel_not_reposted_within_21_days_feed_story_continue(paths, monkeypatch, capsys):
+    """history が無い本番相当の state でも、log / last_id から補完して21日以内の再掲を止める。
+    出せるリールが無ければその日はリールなし。フィード・ストーリーは通常どおり。"""
+    monkeypatch.setattr(content, "REELS", [
+        dict(id="r04-cinematic", video="c.mp4", caption="c", enabled=False),
+        dict(id="r05-cappuccino-shot", video="cappuccino-shot.mp4", caption="c"),
+    ])
+    monkeypatch.setattr(content, "FEED", [
+        dict(id="fa", photo="a.jpg", caption="a"),
+        dict(id="fb", photo="b.jpg", caption="b"),
+    ])
+    monkeypatch.setattr(content, "STORIES", [
+        dict(id="sa", photo="a.jpg"),
+        dict(id="sb", photo="b.jpg"),
+    ])
+    st = pi.default_state()
+    st["reel"].update({"last_index": 1, "last_posted_date": "2026-12-04",
+                       "last_id": "r05-cappuccino-shot"})  # history なし（本番と同様）
+    st["feed"].update({"last_index": 0, "last_posted_date": "2026-12-10", "last_id": "fa"})
+    st["story"].update({"last_index": 0, "last_posted_date": "2026-12-10", "last_id": "sa"})
+    pi.save_state(st, paths[0])
+    with open(paths[1], "w", encoding="utf-8") as f:
+        f.write(
+            "2026-12-01 15:01:30 JST [OK] reel #0 r04-cinematic media_id=1\n"
+            "2026-12-04 09:03:05 JST [OK] reel #1 r05-cappuccino-shot media_id=2 slot=2026-12-04\n"
+        )
+
+    s11 = FakeSession()
+    assert run(paths, session=s11, clock=clock_at(2026, 12, 11, 9, 0)) == 0
+    assert _posted_ids(s11) == (["fb.jpg"], ["sb.jpg"], [])
+    st = json.load(open(paths[0]))
+    assert st["reel"]["last_posted_date"] == "2026-12-04"
+    assert st["reel"]["last_id"] == "r05-cappuccino-shot"
+    assert st["reel"]["last_index"] == 1
+    assert st["reel"]["history"]["r05-cappuccino-shot"] == "2026-12-04"
+    assert st["reel"]["history"]["r04-cinematic"] == "2026-12-01"
+    assert st["feed"]["last_id"] == "fb"
+    assert "投稿できる項目がありません" in capsys.readouterr().out
+
+    s18 = FakeSession()
+    assert run(paths, session=s18, clock=clock_at(2026, 12, 18, 9, 0)) == 0
+    feed_ids, story_ids, reel_ids = _posted_ids(s18)
+    assert reel_ids == []
+    assert feed_ids and story_ids
+    st = json.load(open(paths[0]))
+    assert st["reel"]["last_posted_date"] == "2026-12-04"
+
+    # 12/25 は 12/4 の21日後。(today-last).days < 21 が False なので再掲可
+    s25 = FakeSession()
+    assert run(paths, session=s25, clock=clock_at(2026, 12, 25, 9, 0)) == 0
+    assert _posted_ids(s25)[2] == ["cappuccino-shot.mp4"]
+    st = json.load(open(paths[0]))
+    assert st["reel"]["last_posted_date"] == "2026-12-25"
+    assert st["reel"]["last_id"] == "r05-cappuccino-shot"
+    assert st["reel"]["history"]["r05-cappuccino-shot"] == "2026-12-25"
+
+
+def test_load_state_without_reel_history_is_backward_compatible(tmp_path):
+    """history キーが無い古い state.json でも読み込める。"""
+    path = tmp_path / "state.json"
+    path.write_text(json.dumps({
+        "feed": {"last_index": 0, "last_posted_date": "2026-12-05", "last_id": "f18"},
+        "story": {"last_index": 0, "last_posted_date": "2026-12-05", "last_id": "s08"},
+        "reel": {"last_index": 4, "last_posted_date": "2026-12-04",
+                 "last_media_id": "18119421761602833", "last_id": "r05-cappuccino-shot"},
+    }), encoding="utf-8")
+    st = pi.load_state(str(path))
+    assert st["reel"]["last_id"] == "r05-cappuccino-shot"
+    assert "history" not in st["reel"]
+    assert pi.posted_recently("reel", st, {"id": "r05-cappuccino-shot"}, dt.date(2026, 12, 18)) is False
+    pi.seed_history(st, log_path=str(tmp_path / "missing.txt"))
+    assert st["reel"]["history"]["r05-cappuccino-shot"] == "2026-12-04"
+    assert pi.posted_recently("reel", st, {"id": "r05-cappuccino-shot"}, dt.date(2026, 12, 18)) is True
