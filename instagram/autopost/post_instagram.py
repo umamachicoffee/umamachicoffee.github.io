@@ -10,6 +10,7 @@ GitHub Actions から1日1回（日本時間9:00ごろ）実行されます。
 - 種類（feed / story / reel）ごとに「次に投稿する番号」と「最後に投稿した日（日本時間）」を state.json に記録します。
 - 記録を更新するのは、その種類の投稿が成功したときだけ。失敗したら次回、同じものから再挑戦します。
 - 同じ日に同じ種類を2回投稿しません（--force を付けたときだけ例外）。ただし繰り越し分は、未投稿の投稿日ごとに1件ずつ、同じ実行で出します。
+- config.SKIP_DATES に入っている日付・種類は投稿しない。last_index も last_posted_date も進めない（次の投稿日に回す。繰り越しでもその日は枠にしない）。
 - 定時実行が営業時間外（config.SCHEDULE_WINDOW_JST の外）になったときは投稿せず、state.json は変えません。次の営業時間内の実行で、last_posted_date の翌日から繰り越します。同じ項目の二重投稿は history と last_index で防ぎます。
 - 1つの種類が失敗しても、ほかの種類は続けます。1つでも失敗したら終了コード1（Actions が赤くなります）。
 - 定時実行（schedule）は、リポジトリ変数 IG_AUTOPOST_ENABLED が "true" のときだけ動きます。
@@ -151,6 +152,9 @@ def pick_next(kind, state, today):
 
 
 def is_due(kind, today, cadence=None):
+    skipped = (getattr(config, "SKIP_DATES", None) or {}).get(today.isoformat(), ())
+    if kind in skipped:
+        return False, f"{today.isoformat()} は手動投稿のため自動投稿を休む（config.py の SKIP_DATES）"
     c = (cadence or config.CADENCE).get(kind, {})
     if not c.get("enabled", False):
         return False, "設定で無効（config.py の CADENCE）"

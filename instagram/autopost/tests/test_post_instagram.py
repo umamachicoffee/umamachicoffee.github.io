@@ -540,3 +540,106 @@ def test_outside_window_then_in_window_catches_up(paths, no_reels):
     st = json.load(open(paths[0]))
     assert st["feed"]["last_posted_date"] == "2026-12-02"
     assert st["story"]["last_posted_date"] == "2026-12-02"
+
+
+# ───────── 特定日の自動投稿スキップ（SKIP_DATES） ─────────
+def test_skip_dates_config_and_is_due():
+    """12/19 はフィードとストーリーだけ休み。前後の日とリールは通常どおり。"""
+    assert config.SKIP_DATES == {"2026-12-19": ["feed", "story"]}
+    d19 = dt.date(2026, 12, 19)
+    ok18, _ = pi.is_due("feed", dt.date(2026, 12, 18))
+    ok19f, why19f = pi.is_due("feed", d19)
+    ok19s, why19s = pi.is_due("story", d19)
+    ok19r, why19r = pi.is_due("reel", d19)
+    ok20, _ = pi.is_due("feed", dt.date(2026, 12, 20))
+    assert ok18 and ok20
+    assert not ok19f and "SKIP_DATES" in why19f and "2026-12-19" in why19f
+    assert not ok19s and "SKIP_DATES" in why19s
+    # 12/19 は土曜で、リールは金曜のみ。休み理由は CADENCE であり、SKIP_DATES ではない
+    assert not ok19r
+    assert "SKIP_DATES" not in why19r
+    assert pi.is_due("reel", dt.date(2026, 12, 18))[0]   # 金曜はこれまでどおり対象
+
+
+def test_catch_up_does_not_fill_skipped_dec19():
+    """12/19 を飛ばしたあと 12/20 に走っても、12/19 分のフィード・ストーリーは繰り越さない。"""
+    st = pi.default_state()
+    st["feed"]["last_posted_date"] = "2026-12-17"
+    st["story"]["last_posted_date"] = "2026-12-17"
+    st["reel"]["last_posted_date"] = "2026-12-11"  # 前の金曜
+    assert pi.catch_up_dates("feed", st, dt.date(2026, 12, 20)) == [
+        dt.date(2026, 12, 18), dt.date(2026, 12, 20)
+    ]
+    assert pi.catch_up_dates("story", st, dt.date(2026, 12, 20)) == [
+        dt.date(2026, 12, 18), dt.date(2026, 12, 20)
+    ]
+    # リールは SKIP_DATES の対象外。金曜だけ入る（12/18）
+    assert pi.catch_up_dates("reel", st, dt.date(2026, 12, 20)) == [dt.date(2026, 12, 18)]
+
+
+def test_skip_dates_dec19_does_not_post_or_advance_index(paths, monkeypatch, capsys):
+    """12/18 と 12/20 は投稿し、12/19 は出さない。スキップ時は last_index を進めない。"""
+    feed = [
+        dict(id="fa", photo="a.jpg", caption="a", enabled=True),
+        dict(id="fb", photo="b.jpg", caption="b", enabled=True),
+        dict(id="fc", photo="c.jpg", caption="c", enabled=True),
+    ]
+    stories = [
+        dict(id="sa", photo="a.jpg", enabled=True),
+        dict(id="sb", photo="b.jpg", enabled=True),
+        dict(id="sc", photo="c.jpg", enabled=True),
+    ]
+    monkeypatch.setattr(content, "FEED", feed)
+    monkeypatch.setattr(content, "STORIES", stories)
+    monkeypatch.setattr(content, "REELS", [dict(id="r1", video="r.mp4", caption="c")])
+    st = pi.default_state()
+    st["feed"].update({"last_index": 0, "last_posted_date": "2026-12-17", "last_id": "fa",
+                       "history": {"fa": "2026-12-17"}})
+    st["story"].update({"last_index": 0, "last_posted_date": "2026-12-17", "last_id": "sa"})
+    st["reel"].update({"last_index": -1, "last_posted_date": "2026-12-11"})
+    pi.save_state(st, paths[0])
+
+    def posted_ids(session):
+        media = [c for c in session.calls if c[1].endswith("/media")]
+        feed_ids = [c[2]["image_url"].rsplit("/", 1)[-1] for c in media
+                    if "image_url" in c[2] and "/feed/" in c[2]["image_url"]]
+        story_ids = [c[2]["image_url"].rsplit("/", 1)[-1] for c in media
+                     if c[2].get("media_type") == "STORIES"]
+        reel_ids = [c[2]["video_url"].rsplit("/", 1)[-1] for c in media
+                    if c[2].get("media_type") == "REELS"]
+        return feed_ids, story_ids, reel_ids
+
+    # 12/18（金）: フィード・ストーリー・リールが出る
+    s18 = FakeSession()
+    assert run(paths, session=s18, clock=clock_at(2026, 12, 18, 9, 0)) == 0
+    assert posted_ids(s18) == (["fb.jpg"], ["sb.jpg"], ["r.mp4"])
+    st = json.load(open(paths[0]))
+    assert st["feed"]["last_index"] == 1 and st["feed"]["last_id"] == "fb"
+    assert st["feed"]["last_posted_date"] == "2026-12-18"
+    assert st["story"]["last_index"] == 1 and st["story"]["last_posted_date"] == "2026-12-18"
+    assert st["reel"]["last_id"] == "r1" and st["reel"]["last_posted_date"] == "2026-12-18"
+    before_19 = st
+
+    # 12/19（土）: フィードとストーリーは出さない。last_index / last_posted_date は据え置き。リールは金曜のみなので元々出ない。
+    s19 = FakeSession()
+    assert run(paths, session=s19, clock=clock_at(2026, 12, 19, 9, 0)) == 0
+    assert posted_ids(s19) == ([], [], [])
+    assert s19.graph_calls() == []
+    st = json.load(open(paths[0]))
+    assert st["feed"]["last_index"] == 1 and st["feed"]["last_posted_date"] == "2026-12-18"
+    assert st["story"]["last_index"] == 1 and st["story"]["last_posted_date"] == "2026-12-18"
+    assert st["reel"] == before_19["reel"]
+    out = capsys.readouterr().out
+    assert "SKIP_DATES" in out
+    assert "2026-12-19" in out
+
+    # 12/20（日）: 12/19 分は繰り越さず、次の1件だけ（fb の次の fc / sc）
+    s20 = FakeSession()
+    assert run(paths, session=s20, clock=clock_at(2026, 12, 20, 9, 0)) == 0
+    assert posted_ids(s20) == (["fc.jpg"], ["sc.jpg"], [])
+    st = json.load(open(paths[0]))
+    assert st["feed"]["last_index"] == 2 and st["feed"]["last_id"] == "fc"
+    assert st["feed"]["last_posted_date"] == "2026-12-20"
+    assert st["story"]["last_index"] == 2 and st["story"]["last_id"] == "sc"
+    assert st["story"]["last_posted_date"] == "2026-12-20"
+    assert st["reel"]["last_posted_date"] == "2026-12-18"
