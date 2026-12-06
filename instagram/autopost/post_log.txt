@@ -106,3 +106,5 @@
 2026-12-04 09:03:05 JST [OK] reel #4 r05-cappuccino-shot media_id=18119421761602833 slot=2026-12-04
 2026-12-05 15:57:03 JST [OK] feed #6 f18-xmas-tree-window media_id=18148137943608677 slot=2026-12-05
 2026-12-05 15:57:15 JST [OK] story #9 s08-access media_id=18200548501402596 slot=2026-12-05
+2026-12-06 15:46:25 JST [OK] feed #9 f20-cappuccino-muffin media_id=18019314632986999 slot=2026-12-06
+2026-12-06 15:46:40 JST [OK] story #10 s09-blend media_id=18205078213377820 slot=2026-12-06
