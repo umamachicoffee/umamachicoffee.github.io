@@ -1,9 +1,9 @@
 {
   "feed": {
-    "last_index": 9,
-    "last_posted_date": "2026-12-06",
-    "last_media_id": "18019314632986999",
-    "last_id": "f20-cappuccino-muffin",
+    "last_index": 8,
+    "last_posted_date": "2026-12-07",
+    "last_media_id": "17899090404426668",
+    "last_id": "f07-omelette-sandwich",
     "history": {
       "f01-blend": "2026-11-24",
       "f02-kyoto-moon-burger": "2026-11-25",
@@ -11,7 +11,7 @@
       "f04-roasting": "2026-11-27",
       "f05-visit": "2026-11-28",
       "f06-takeout": "2026-11-15",
-      "f07-omelette-sandwich": "2026-11-16",
+      "f07-omelette-sandwich": "2026-12-07",
       "f08-autumn-afternoon": "2026-11-17",
       "f09-beans": "2026-11-18",
       "f10-espresso": "2026-11-19",
@@ -27,12 +27,13 @@
     }
   },
   "story": {
-    "last_index": 10,
-    "last_posted_date": "2026-12-06",
-    "last_media_id": "18205078213377820",
-    "last_id": "s09-blend",
+    "last_index": 0,
+    "last_posted_date": "2026-12-07",
+    "last_media_id": "18151343128682522",
+    "last_id": "s01-hours",
     "history": {
-      "s09-blend": "2026-12-06"
+      "s09-blend": "2026-12-06",
+      "s01-hours": "2026-12-07"
     }
   },
   "reel": {
