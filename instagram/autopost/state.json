@@ -1,9 +1,9 @@
 {
   "feed": {
-    "last_index": 8,
-    "last_posted_date": "2026-12-07",
-    "last_media_id": "17899090404426668",
-    "last_id": "f07-omelette-sandwich",
+    "last_index": 10,
+    "last_posted_date": "2026-12-08",
+    "last_media_id": "18350448061269418",
+    "last_id": "f19-exterior-sign",
     "history": {
       "f01-blend": "2026-11-24",
       "f02-kyoto-moon-burger": "2026-11-25",
@@ -23,17 +23,19 @@
       "f16-xmas-snowman": "2026-11-30",
       "f17-ham-egg-sandwich": "2026-12-04",
       "f18-xmas-tree-window": "2026-12-05",
-      "f20-cappuccino-muffin": "2026-12-06"
+      "f20-cappuccino-muffin": "2026-12-06",
+      "f19-exterior-sign": "2026-12-08"
     }
   },
   "story": {
-    "last_index": 0,
-    "last_posted_date": "2026-12-07",
-    "last_media_id": "18151343128682522",
-    "last_id": "s01-hours",
+    "last_index": 1,
+    "last_posted_date": "2026-12-08",
+    "last_media_id": "18097003706693833",
+    "last_id": "s02-beans",
     "history": {
       "s09-blend": "2026-12-06",
-      "s01-hours": "2026-12-07"
+      "s01-hours": "2026-12-07",
+      "s02-beans": "2026-12-08"
     }
   },
   "reel": {

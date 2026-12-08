@@ -110,3 +110,5 @@
 2026-12-06 15:46:40 JST [OK] story #10 s09-blend media_id=18205078213377820 slot=2026-12-06
 2026-12-07 10:50:14 JST [OK] feed #8 f07-omelette-sandwich media_id=17899090404426668 slot=2026-12-07
 2026-12-07 10:50:24 JST [OK] story #0 s01-hours media_id=18151343128682522 slot=2026-12-07
+2026-12-08 15:44:29 JST [OK] feed #10 f19-exterior-sign media_id=18350448061269418 slot=2026-12-08
+2026-12-08 15:44:38 JST [OK] story #1 s02-beans media_id=18097003706693833 slot=2026-12-08
