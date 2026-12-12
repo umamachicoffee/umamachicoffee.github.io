@@ -561,7 +561,12 @@ def test_outside_window_then_in_window_catches_up(paths, no_reels):
 # ───────── 特定日の自動投稿スキップ（SKIP_DATES） ─────────
 def test_skip_dates_config_and_is_due():
     """12/19 はフィードとストーリーだけ休み。前後の日とリールは通常どおり。"""
-    assert config.SKIP_DATES == {"2026-12-19": ["feed", "story"]}
+    assert config.SKIP_DATES == {
+        "2026-12-10": ["feed", "story"],
+        "2026-12-11": ["feed", "story"],
+        "2026-12-12": ["feed", "story"],
+        "2026-12-19": ["feed", "story"],
+    }
     d19 = dt.date(2026, 12, 19)
     ok18, _ = pi.is_due("feed", dt.date(2026, 12, 18))
     ok19f, why19f = pi.is_due("feed", d19)
@@ -679,7 +684,12 @@ def test_repeat_min_days_includes_reel_and_leaves_other_settings():
     assert config.REPEAT_MIN_DAYS["reel"] == 21
     assert "story" not in config.REPEAT_MIN_DAYS
     assert config.CADENCE["reel"] == {"enabled": True, "days": ["fri"]}
-    assert config.SKIP_DATES == {"2026-12-19": ["feed", "story"]}
+    assert config.SKIP_DATES == {
+        "2026-12-10": ["feed", "story"],
+        "2026-12-11": ["feed", "story"],
+        "2026-12-12": ["feed", "story"],
+        "2026-12-19": ["feed", "story"],
+    }
     assert config.SCHEDULE_WINDOW_JST == (8, 17)
 
 
@@ -744,7 +754,10 @@ def test_reel_history_is_recorded_on_success(paths, monkeypatch):
 
 def test_reel_not_reposted_within_21_days_feed_story_continue(paths, monkeypatch, capsys):
     """history が無い本番相当の state でも、log / last_id から補完して21日以内の再掲を止める。
-    出せるリールが無ければその日はリールなし。フィード・ストーリーは通常どおり。"""
+    出せるリールが無ければその日はリールなし。フィード・ストーリーは通常どおり。
+    12/11 は SKIP_DATES でフィード・ストーリーを休む日になったので、ここでは SKIP_DATES を外して
+    リールの21日ルールだけを確かめる（12/11 の休み自体は SKIP_DATES のテストで確認）。"""
+    monkeypatch.setattr(config, "SKIP_DATES", {})
     monkeypatch.setattr(content, "REELS", [
         dict(id="r04-cinematic", video="c.mp4", caption="c", enabled=False),
         dict(id="r05-cappuccino-shot", video="cappuccino-shot.mp4", caption="c"),
@@ -815,3 +828,18 @@ def test_load_state_without_reel_history_is_backward_compatible(tmp_path):
     pi.seed_history(st, log_path=str(tmp_path / "missing.txt"))
     assert st["reel"]["history"]["r05-cappuccino-shot"] == "2026-12-04"
     assert pi.posted_recently("reel", st, {"id": "r05-cappuccino-shot"}, dt.date(2026, 12, 18)) is True
+
+
+def test_skip_dates_dec10_12_stop_catch_up(paths, monkeypatch):
+    """12/10〜12 はフィード・ストーリーを休み、12/13 は繰り越さず次の1件だけ。リールは対象外。"""
+    for d in (10, 11, 12):
+        day = dt.date(2026, 12, d)
+        assert not pi.is_due("feed", day)[0]
+        assert not pi.is_due("story", day)[0]
+    assert "SKIP_DATES" not in pi.is_due("reel", dt.date(2026, 12, 11))[1]
+    st = pi.default_state()
+    st["feed"]["last_posted_date"] = "2026-12-09"
+    st["story"]["last_posted_date"] = "2026-12-09"
+    for kind in ("feed", "story"):
+        assert pi.catch_up_dates(kind, st, dt.date(2026, 12, 12)) == []
+        assert pi.catch_up_dates(kind, st, dt.date(2026, 12, 13)) == [dt.date(2026, 12, 13)]
