@@ -116,3 +116,5 @@
 2026-12-09 13:44:18 JST [OK] story #2 s10-xmas-tree media_id=18101351720679433 slot=2026-12-09
 2026-12-13 07:10:59 JST [OK] feed #12 f16-xmas-snowman media_id=18114272201283307 slot=2026-12-13
 2026-12-13 07:11:09 JST [OK] story #3 s11-xmas-snowman media_id=17938624908146001 slot=2026-12-13
+2026-12-14 07:17:07 JST [OK] feed #14 f09-beans media_id=17960972268323892 slot=2026-12-14
+2026-12-14 07:17:19 JST [OK] story #4 s03-kyoto-moon-burger media_id=18167119732500708 slot=2026-12-14
