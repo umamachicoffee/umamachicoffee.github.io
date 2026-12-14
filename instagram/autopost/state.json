@@ -1,9 +1,9 @@
 {
   "feed": {
-    "last_index": 14,
-    "last_posted_date": "2026-12-14",
-    "last_media_id": "17960972268323892",
-    "last_id": "f09-beans",
+    "last_index": 15,
+    "last_posted_date": "2026-12-15",
+    "last_media_id": "18121745483025069",
+    "last_id": "f10-espresso",
     "history": {
       "f01-blend": "2026-11-24",
       "f02-kyoto-moon-burger": "2026-11-25",
@@ -14,7 +14,7 @@
       "f07-omelette-sandwich": "2026-12-07",
       "f08-autumn-afternoon": "2026-11-17",
       "f09-beans": "2026-12-14",
-      "f10-espresso": "2026-11-19",
+      "f10-espresso": "2026-12-15",
       "f11-umamachi-burger": "2026-11-20",
       "f12-hours": "2026-11-21",
       "f13-autumn-walk": "2026-11-22",
@@ -28,17 +28,18 @@
     }
   },
   "story": {
-    "last_index": 4,
-    "last_posted_date": "2026-12-14",
-    "last_media_id": "18167119732500708",
-    "last_id": "s03-kyoto-moon-burger",
+    "last_index": 5,
+    "last_posted_date": "2026-12-15",
+    "last_media_id": "18651842437024575",
+    "last_id": "s04-interior",
     "history": {
       "s09-blend": "2026-12-06",
       "s01-hours": "2026-12-07",
       "s02-beans": "2026-12-08",
       "s10-xmas-tree": "2026-12-09",
       "s11-xmas-snowman": "2026-12-13",
-      "s03-kyoto-moon-burger": "2026-12-14"
+      "s03-kyoto-moon-burger": "2026-12-14",
+      "s04-interior": "2026-12-15"
     }
   },
   "reel": {
