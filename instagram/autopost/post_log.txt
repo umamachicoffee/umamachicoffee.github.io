@@ -120,3 +120,5 @@
 2026-12-14 07:17:19 JST [OK] story #4 s03-kyoto-moon-burger media_id=18167119732500708 slot=2026-12-14
 2026-12-15 07:18:00 JST [OK] feed #15 f10-espresso media_id=18121745483025069 slot=2026-12-15
 2026-12-15 07:18:09 JST [OK] story #5 s04-interior media_id=18651842437024575 slot=2026-12-15
+2026-12-16 07:17:13 JST [OK] feed #16 f11-umamachi-burger media_id=17997021183067662 slot=2026-12-16
+2026-12-16 07:17:25 JST [OK] story #6 s05-espresso media_id=17907187119373942 slot=2026-12-16
