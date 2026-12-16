@@ -122,3 +122,5 @@
 2026-12-15 07:18:09 JST [OK] story #5 s04-interior media_id=18651842437024575 slot=2026-12-15
 2026-12-16 07:17:13 JST [OK] feed #16 f11-umamachi-burger media_id=17997021183067662 slot=2026-12-16
 2026-12-16 07:17:25 JST [OK] story #6 s05-espresso media_id=17907187119373942 slot=2026-12-16
+2026-12-17 07:09:35 JST [OK] feed #19 f14-cafe-latte media_id=18120155657034893 slot=2026-12-17
+2026-12-17 07:09:42 JST [OK] story #8 s07-roasting media_id=17959125846300331 slot=2026-12-17
