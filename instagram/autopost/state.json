@@ -1,12 +1,12 @@
 {
   "feed": {
-    "last_index": 0,
-    "last_posted_date": "2026-12-18",
-    "last_media_id": "17917421979350003",
-    "last_id": "f01-blend",
+    "last_index": 1,
+    "last_posted_date": "2026-12-20",
+    "last_media_id": "18480803806141876",
+    "last_id": "f02-kyoto-moon-burger",
     "history": {
       "f01-blend": "2026-12-18",
-      "f02-kyoto-moon-burger": "2026-11-25",
+      "f02-kyoto-moon-burger": "2026-12-20",
       "f03-interior": "2026-11-26",
       "f04-roasting": "2026-11-27",
       "f05-visit": "2026-11-28",
@@ -28,12 +28,12 @@
     }
   },
   "story": {
-    "last_index": 9,
-    "last_posted_date": "2026-12-18",
-    "last_media_id": "18138960250674785",
-    "last_id": "s08-access",
+    "last_index": 10,
+    "last_posted_date": "2026-12-20",
+    "last_media_id": "17893909842690178",
+    "last_id": "s09-blend",
     "history": {
-      "s09-blend": "2026-12-06",
+      "s09-blend": "2026-12-20",
       "s01-hours": "2026-12-07",
       "s02-beans": "2026-12-08",
       "s10-xmas-tree": "2026-12-09",
