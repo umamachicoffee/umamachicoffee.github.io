@@ -128,3 +128,5 @@
 2026-12-18 07:11:22 JST [OK] story #9 s08-access media_id=18138960250674785 slot=2026-12-18
 2026-12-20 07:11:27 JST [OK] feed #1 f02-kyoto-moon-burger media_id=18480803806141876 slot=2026-12-20
 2026-12-20 07:11:40 JST [OK] story #10 s09-blend media_id=17893909842690178 slot=2026-12-20
+2026-12-21 07:08:58 JST [OK] feed #2 f03-interior media_id=18405185761203332 slot=2026-12-21
+2026-12-21 07:09:11 JST [OK] story #0 s01-hours media_id=18078238442604261 slot=2026-12-21
