@@ -141,3 +141,5 @@
 2026-12-25 07:10:58 JST [OK] reel #4 r05-cappuccino-shot media_id=18009631827039690 slot=2026-12-25
 2026-12-26 07:11:45 JST [OK] feed #20 f21-caramel-macchiato-african-nectar media_id=17920169439503789 slot=2026-12-26
 2026-12-26 07:11:57 JST [OK] story #5 s04-interior media_id=18123246226794145 slot=2026-12-26
+2026-12-27 07:09:29 JST [OK] feed #5 f17-ham-egg-sandwich media_id=18115294850183836 slot=2026-12-27
+2026-12-27 07:09:39 JST [OK] story #6 s05-espresso media_id=18105782345431720 slot=2026-12-27

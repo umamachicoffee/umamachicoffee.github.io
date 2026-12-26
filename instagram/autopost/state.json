@@ -1,9 +1,9 @@
 {
   "feed": {
-    "last_index": 20,
-    "last_posted_date": "2026-12-26",
-    "last_media_id": "17920169439503789",
-    "last_id": "f21-caramel-macchiato-african-nectar",
+    "last_index": 5,
+    "last_posted_date": "2026-12-27",
+    "last_media_id": "18115294850183836",
+    "last_id": "f17-ham-egg-sandwich",
     "history": {
       "f01-blend": "2026-12-18",
       "f02-kyoto-moon-burger": "2026-12-20",
@@ -21,7 +21,7 @@
       "f14-cafe-latte": "2026-12-17",
       "f15-xmas-tree": "2026-12-24",
       "f16-xmas-snowman": "2026-12-25",
-      "f17-ham-egg-sandwich": "2026-12-04",
+      "f17-ham-egg-sandwich": "2026-12-27",
       "f18-xmas-tree-window": "2026-12-05",
       "f20-cappuccino-muffin": "2026-12-06",
       "f19-exterior-sign": "2026-12-08",
@@ -29,10 +29,10 @@
     }
   },
   "story": {
-    "last_index": 5,
-    "last_posted_date": "2026-12-26",
-    "last_media_id": "18123246226794145",
-    "last_id": "s04-interior",
+    "last_index": 6,
+    "last_posted_date": "2026-12-27",
+    "last_media_id": "18105782345431720",
+    "last_id": "s05-espresso",
     "history": {
       "s09-blend": "2026-12-20",
       "s01-hours": "2026-12-21",
@@ -41,7 +41,7 @@
       "s11-xmas-snowman": "2026-12-24",
       "s03-kyoto-moon-burger": "2026-12-25",
       "s04-interior": "2026-12-26",
-      "s05-espresso": "2026-12-16",
+      "s05-espresso": "2026-12-27",
       "s07-roasting": "2026-12-17",
       "s08-access": "2026-12-18"
     }
