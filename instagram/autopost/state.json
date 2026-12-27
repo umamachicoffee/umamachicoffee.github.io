@@ -1,9 +1,9 @@
 {
   "feed": {
-    "last_index": 5,
-    "last_posted_date": "2026-12-27",
-    "last_media_id": "18115294850183836",
-    "last_id": "f17-ham-egg-sandwich",
+    "last_index": 8,
+    "last_posted_date": "2026-12-28",
+    "last_media_id": "17980959876183796",
+    "last_id": "f07-omelette-sandwich",
     "history": {
       "f01-blend": "2026-12-18",
       "f02-kyoto-moon-burger": "2026-12-20",
@@ -11,7 +11,7 @@
       "f04-roasting": "2026-12-22",
       "f05-visit": "2026-12-23",
       "f06-takeout": "2026-11-15",
-      "f07-omelette-sandwich": "2026-12-07",
+      "f07-omelette-sandwich": "2026-12-28",
       "f08-autumn-afternoon": "2026-11-17",
       "f09-beans": "2026-12-14",
       "f10-espresso": "2026-12-15",
@@ -29,10 +29,10 @@
     }
   },
   "story": {
-    "last_index": 6,
-    "last_posted_date": "2026-12-27",
-    "last_media_id": "18105782345431720",
-    "last_id": "s05-espresso",
+    "last_index": 8,
+    "last_posted_date": "2026-12-28",
+    "last_media_id": "18106979237067551",
+    "last_id": "s07-roasting",
     "history": {
       "s09-blend": "2026-12-20",
       "s01-hours": "2026-12-21",
@@ -42,7 +42,7 @@
       "s03-kyoto-moon-burger": "2026-12-25",
       "s04-interior": "2026-12-26",
       "s05-espresso": "2026-12-27",
-      "s07-roasting": "2026-12-17",
+      "s07-roasting": "2026-12-28",
       "s08-access": "2026-12-18"
     }
   },
