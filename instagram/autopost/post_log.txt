@@ -145,3 +145,5 @@
 2026-12-27 07:09:39 JST [OK] story #6 s05-espresso media_id=18105782345431720 slot=2026-12-27
 2026-12-28 07:09:13 JST [OK] feed #8 f07-omelette-sandwich media_id=17980959876183796 slot=2026-12-28
 2026-12-28 07:09:27 JST [OK] story #8 s07-roasting media_id=18106979237067551 slot=2026-12-28
+2026-12-29 07:09:51 JST [OK] feed #9 f20-cappuccino-muffin media_id=18043504445910929 slot=2026-12-29
+2026-12-29 07:10:01 JST [OK] story #9 s08-access media_id=18364937965170328 slot=2026-12-29

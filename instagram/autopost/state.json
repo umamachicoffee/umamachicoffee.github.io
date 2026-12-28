@@ -1,9 +1,9 @@
 {
   "feed": {
-    "last_index": 8,
-    "last_posted_date": "2026-12-28",
-    "last_media_id": "17980959876183796",
-    "last_id": "f07-omelette-sandwich",
+    "last_index": 9,
+    "last_posted_date": "2026-12-29",
+    "last_media_id": "18043504445910929",
+    "last_id": "f20-cappuccino-muffin",
     "history": {
       "f01-blend": "2026-12-18",
       "f02-kyoto-moon-burger": "2026-12-20",
@@ -23,16 +23,16 @@
       "f16-xmas-snowman": "2026-12-25",
       "f17-ham-egg-sandwich": "2026-12-27",
       "f18-xmas-tree-window": "2026-12-05",
-      "f20-cappuccino-muffin": "2026-12-06",
+      "f20-cappuccino-muffin": "2026-12-29",
       "f19-exterior-sign": "2026-12-08",
       "f21-caramel-macchiato-african-nectar": "2026-12-26"
     }
   },
   "story": {
-    "last_index": 8,
-    "last_posted_date": "2026-12-28",
-    "last_media_id": "18106979237067551",
-    "last_id": "s07-roasting",
+    "last_index": 9,
+    "last_posted_date": "2026-12-29",
+    "last_media_id": "18364937965170328",
+    "last_id": "s08-access",
     "history": {
       "s09-blend": "2026-12-20",
       "s01-hours": "2026-12-21",
@@ -43,7 +43,7 @@
       "s04-interior": "2026-12-26",
       "s05-espresso": "2026-12-27",
       "s07-roasting": "2026-12-28",
-      "s08-access": "2026-12-18"
+      "s08-access": "2026-12-29"
     }
   },
   "reel": {
