@@ -29,14 +29,14 @@
     }
   },
   "story": {
-    "last_index": 0,
-    "last_posted_date": "2027-01-01",
-    "last_media_id": "18098861165191737",
-    "last_id": "s01-hours",
+    "last_index": 1,
+    "last_posted_date": "2027-01-02",
+    "last_media_id": "18203566723344965",
+    "last_id": "s02-beans",
     "history": {
       "s09-blend": "2026-12-30",
       "s01-hours": "2027-01-01",
-      "s02-beans": "2026-12-22",
+      "s02-beans": "2027-01-02",
       "s10-xmas-tree": "2026-12-23",
       "s11-xmas-snowman": "2026-12-24",
       "s03-kyoto-moon-burger": "2026-12-25",
